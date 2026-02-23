@@ -160,7 +160,7 @@ using ::android::elfutils::ElfIterator;
 
 // @VsrTest = 3.14.1
 TEST_P(ElfAlignmentTest, VerifyLoadSegmentAlignment) {
-    ElfIterator::forEachElfFromDir(GetParam(), &loadAlignmentCb);
+    ElfIterator::forEachElfFromDir(GetParam(), &loadAlignmentCb, true);
 }
 
 INSTANTIATE_TEST_SUITE_P(ElfTestPartitionsAligned, ElfAlignmentTest,
