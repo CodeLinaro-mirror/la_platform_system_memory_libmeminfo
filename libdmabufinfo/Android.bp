@@ -92,3 +92,14 @@ cc_test {
     ],
     test_suites: ["general-tests"],
 }
+
+cc_test {
+    name: "dmabuf_procfs_fork_test",
+    srcs: [
+        "dmabuf_procfs_fork_test.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+    ],
+    test_suites: ["general-tests"],
+}
