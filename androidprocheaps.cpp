@@ -210,9 +210,10 @@ bool ExtractAndroidHeapStatsFromFile(const std::string& smaps_path, AndroidHeapS
             stats[sub_heap].swappedOutPss += usage.swap_pss;
         }
 
-        if (bitmap_stats && (name.starts_with("bitmap/") ||
-                            name.starts_with("/dev/ashmem/bitmap/") ||
-                            name.starts_with("/memfd:bitmap/"))) {
+        if (bitmap_stats &&
+            (name == "bitmap" || name.starts_with("bitmap/") ||
+             name.starts_with("/dev/ashmem/bitmap") ||
+             name.starts_with("/memfd:bitmap"))) {
             bitmap_stats->total_count++;
             bitmap_stats->total_size_kb += (vma.end - vma.start) / 1024;
             if (unique_bitmap_inodes.find(vma.inode) == unique_bitmap_inodes.end()) {
