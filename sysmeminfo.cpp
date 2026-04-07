@@ -613,20 +613,17 @@ static bool getSlabCacheTotalMemUsage(const std::string& name,
     return true;
 }
 
-static bool validateSlabInfoVersion(const std::unique_ptr<FILE, decltype(&fclose)>& fp) {
-    char* versionLine = nullptr;
-    size_t size = 0;
+static bool validateSlabInfoVersion(std::ifstream& slabInfoFile) {
+    std::string versionLine;
 
-    if (getline(&versionLine, &size, fp.get()) < 0) {
+    if (!std::getline(slabInfoFile, versionLine)) {
         PLOG(ERROR) << "Failed to read slabinfo header";
-        free(versionLine);
         return false;
     }
 
     unsigned int majorVersion, minorVersion;
-    int matches = sscanf(versionLine, "slabinfo - version: %u.%u", &majorVersion, &minorVersion);
-    free(versionLine);
-    if (matches != 2) {
+    if (sscanf(versionLine.c_str(),
+               "slabinfo - version: %u.%u", &majorVersion, &minorVersion) != 2) {
         LOG(ERROR) << "Failed to parse slabinfo header";
         return false;
     }
@@ -651,42 +648,36 @@ bool ReadSlabInfo(std::unordered_map<std::string, SlabCacheStats>* out,
     }
     out->clear();
 
-    auto slabInfoFp = std::unique_ptr<FILE, decltype(&fclose)>{fopen(slabInfoPath.c_str(), "re"),
-                                                               fclose};
-    if (slabInfoFp == nullptr) {
+    std::ifstream slabInfoFile(slabInfoPath);
+    if (!slabInfoFile) {
         PLOG(ERROR) << "Failed to read slabinfo file: " << slabInfoPath;
         return false;
     }
 
-    if (!validateSlabInfoVersion(slabInfoFp)) {
+    if (!validateSlabInfoVersion(slabInfoFile)) {
         return false;
     }
 
-    char* line = nullptr;
-    size_t size = 0;
+    std::string line;
     // Discard second line, since it's not useful.
-    if (getline(&line, &size, slabInfoFp.get()) < 0) {
-        free(line);
+    if (!std::getline(slabInfoFile, line)) {
         return false;
     }
 
     const unsigned int kSlabInfoNrCells = 16;
     const unsigned int kSlabCacheNameIdx = 0;
-    bool ret = true;
-    while(getline(&line, &size, slabInfoFp.get()) > 0) {
-        std::vector<std::string> cells = ::android::base::Tokenize(std::string(line), " ");
+    while (std::getline(slabInfoFile, line)) {
+        std::vector<std::string> cells = ::android::base::Tokenize(line, " ");
         if (cells.size() != kSlabInfoNrCells) {
             LOG(ERROR) << "Number of entries per-row: " << cells.size() << " does not match "
                        << "expected number of entries: " << kSlabInfoNrCells;
-            ret = false;
-            break;
+            return false;
         }
 
         std::string name = cells[kSlabCacheNameIdx];
         SlabCacheStats stats;
         if (!getSlabCacheTotalMemUsage(name, cells, &stats.totalMemUsageKb)) {
-            ret = false;
-            break;
+            return false;
         }
 
         const auto& iter = out->find(name);
@@ -699,8 +690,8 @@ bool ReadSlabInfo(std::unordered_map<std::string, SlabCacheStats>* out,
             iter->second.totalMemUsageKb += stats.totalMemUsageKb;
         }
     }
-    free(line);
-    return ret;
+
+    return true;
 }
 
 }  // namespace meminfo
