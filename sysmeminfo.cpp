@@ -619,32 +619,28 @@ static bool validateSlabInfoVersion(const std::unique_ptr<FILE, decltype(&fclose
 
     if (getline(&versionLine, &size, fp.get()) < 0) {
         PLOG(ERROR) << "Failed to read slabinfo header";
+        free(versionLine);
         return false;
     }
 
-    const unsigned int kSupportedMajorVersion = 2;
-    const unsigned int kSupportedMinorVersion = 1;
     unsigned int majorVersion, minorVersion;
-    bool ret = true;
-
-    if (sscanf(versionLine, "slabinfo - version: %d.%d", &majorVersion, &minorVersion) != 2) {
+    int matches = sscanf(versionLine, "slabinfo - version: %u.%u", &majorVersion, &minorVersion);
+    free(versionLine);
+    if (matches != 2) {
         LOG(ERROR) << "Failed to parse slabinfo header";
-        ret = false;
-        goto out;
+        return false;
     }
 
     // We only support slabinfo - version 2.1 at the moment.
+    const unsigned int kSupportedMajorVersion = 2;
+    const unsigned int kSupportedMinorVersion = 1;
     if (!((majorVersion == kSupportedMajorVersion) && (minorVersion == kSupportedMinorVersion))) {
         LOG(ERROR) << "Current slabinfo version: " << majorVersion << "." << minorVersion
                    << " is not supported";
-        ret = false;
-        goto out;
+        return false;
     }
 
-    ret = true;
-out:
-    free(versionLine);
-    return ret;
+    return true;
 }
 
 bool ReadSlabInfo(std::unordered_map<std::string, SlabCacheStats>* out,
@@ -670,6 +666,7 @@ bool ReadSlabInfo(std::unordered_map<std::string, SlabCacheStats>* out,
     size_t size = 0;
     // Discard second line, since it's not useful.
     if (getline(&line, &size, slabInfoFp.get()) < 0) {
+        free(line);
         return false;
     }
 
