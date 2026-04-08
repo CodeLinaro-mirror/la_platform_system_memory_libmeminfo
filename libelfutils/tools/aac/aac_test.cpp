@@ -52,12 +52,29 @@ TEST(AppAlignmentCheckerTest, ValidApkPasses) {
     TemporaryDir td;
     std::filesystem::path apkPath = std::filesystem::path(td.path) / "valid.apk";
 
-    // An empty but structurally valid zip file.
-    const char kEmptyZip[] = {'\x50', '\x4b', '\x05', '\x06', '\x00', '\x00', '\x00', '\x00',
-                              '\x00', '\x00', '\x00', '\x00', '\x00', '\x00', '\x00', '\x00',
-                              '\x00', '\x00', '\x00', '\x00', '\x00', '\x00'};
+    // This is a compressed data file containing a file called 'test.txt' which
+    // has the data 'hello world'. Furthermore, this file has been 16 KB
+    // aligned using Android's zipalign tool.
+    const char testZip[] = {
+            '\x50', '\x4b', '\x03', '\x04', '\x0a', '\x00', '\x00', '\x00', '\x00', '\x00', '\x9a',
+            '\x76', '\x89', '\x5c', '\x2d', '\x3b', '\x08', '\xaf', '\x0c', '\x00', '\x00', '\x00',
+            '\x0c', '\x00', '\x00', '\x00', '\x08', '\x00', '\x1e', '\x00', '\x74', '\x65', '\x73',
+            '\x74', '\x2e', '\x74', '\x78', '\x74', '\x55', '\x54', '\x09', '\x00', '\x03', '\xb4',
+            '\x1f', '\xd8', '\x69', '\xb4', '\x1f', '\xd8', '\x69', '\x75', '\x78', '\x0b', '\x00',
+            '\x01', '\x04', '\xfe', '\xae', '\x0a', '\x00', '\x04', '\x53', '\x5f', '\x01', '\x00',
+            '\x00', '\x00', '\x68', '\x65', '\x6c', '\x6c', '\x6f', '\x20', '\x77', '\x6f', '\x72',
+            '\x6c', '\x64', '\x0a', '\x50', '\x4b', '\x01', '\x02', '\x1e', '\x03', '\x0a', '\x00',
+            '\x00', '\x00', '\x00', '\x00', '\x9a', '\x76', '\x89', '\x5c', '\x2d', '\x3b', '\x08',
+            '\xaf', '\x0c', '\x00', '\x00', '\x00', '\x0c', '\x00', '\x00', '\x00', '\x08', '\x00',
+            '\x18', '\x00', '\x00', '\x00', '\x00', '\x00', '\x01', '\x00', '\x00', '\x00', '\xa0',
+            '\x81', '\x00', '\x00', '\x00', '\x00', '\x74', '\x65', '\x73', '\x74', '\x2e', '\x74',
+            '\x78', '\x74', '\x55', '\x54', '\x05', '\x00', '\x03', '\xb4', '\x1f', '\xd8', '\x69',
+            '\x75', '\x78', '\x0b', '\x00', '\x01', '\x04', '\xfe', '\xae', '\x0a', '\x00', '\x04',
+            '\x53', '\x5f', '\x01', '\x00', '\x50', '\x4b', '\x05', '\x06', '\x00', '\x00', '\x00',
+            '\x00', '\x01', '\x00', '\x01', '\x00', '\x4e', '\x00', '\x00', '\x00', '\x50', '\x00',
+            '\x00', '\x00', '\x00', '\x00'};
 
-    android::base::WriteStringToFile(std::string(kEmptyZip, sizeof(kEmptyZip)), apkPath.string());
+    android::base::WriteStringToFile(std::string(testZip, sizeof(testZip)), apkPath.string());
 
     std::vector<PathInfo> paths = {{apkPath, "valid.apk"}};
     AppAlignmentChecker checker(paths);
