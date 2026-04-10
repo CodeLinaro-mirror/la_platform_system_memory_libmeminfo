@@ -63,7 +63,7 @@ bool stageArchiveContents(const fs::path& archivePath, fs::path& stagedEntriesRo
                       << " is empty. Skipping extraction." << std::endl;
             std::error_code ec;
             fs::remove_all(tempPath, ec);
-            return true;
+            return false;
         }
 
         std::cout << "Failed to open archive " << archivePath.string().c_str() << ": "
