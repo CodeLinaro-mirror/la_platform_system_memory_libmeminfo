@@ -361,6 +361,64 @@ TEST_F(ProcfsDmabufRssApiChecker, MremapExpandFails) {
     ASSERT_EQ(readRss(), 0);
 }
 
+TEST_F(ProcfsDmabufRssApiChecker, MremapFixed) {
+    ASSERT_EQ(readRss(), 0);
+
+    android::base::unique_fd dmabuf1 = allocateDmabuf(getpagesize());
+    ASSERT_TRUE(dmabuf1.ok());
+    android::base::unique_fd dmabuf2 = allocateDmabuf(getpagesize());
+    ASSERT_TRUE(dmabuf2.ok());
+
+    ASSERT_EQ(readRss(), 2*getpagesize());
+
+    void* vm1 = mmap(nullptr, getpagesize(), PROT_READ | PROT_WRITE, MAP_SHARED, dmabuf1.get(), 0);
+    ASSERT_NE(vm1, MAP_FAILED);
+    void* vm2 = mmap(nullptr, getpagesize(), PROT_READ | PROT_WRITE, MAP_SHARED, dmabuf2.get(), 0);
+    ASSERT_NE(vm2, MAP_FAILED);
+
+    dmabuf1.reset();
+    dmabuf2.reset();
+    ASSERT_EQ(readRss(), 2*getpagesize());
+
+    // Move vm1 to vm2, replacing vm2's mapping of dmabuf2
+    void* new_vm = mremap(vm1, getpagesize(), getpagesize(), MREMAP_MAYMOVE | MREMAP_FIXED, vm2);
+    ASSERT_EQ(new_vm, vm2);
+
+    // Now only dmabuf1 is held (by the mapping at vm2). dmabuf2 should be released.
+    ASSERT_EQ(readRss(), getpagesize());
+
+    ASSERT_EQ(munmap(vm2, getpagesize()), 0);
+    ASSERT_EQ(readRss(), 0);
+}
+
+// MREMAP_DONTUNMAP is only usable with mappings that are not VM_DONTEXPAND. This test only checks
+// that buffers from a single source (system heap) cannot be MREMAP_DONTUNMAPed, so this test is not
+// exhaustive since buffers with other mapping implementations may (inadvertently) fail to specify
+// VM_DONTEXPAND.
+TEST_F(ProcfsDmabufRssApiChecker, MremapFixedDONTUNMAPFails) {
+    ASSERT_EQ(readRss(), 0);
+
+    android::base::unique_fd dmabuf = allocateDmabuf(2*getpagesize());
+    ASSERT_TRUE(dmabuf.ok());
+
+    ASSERT_EQ(readRss(), 2*getpagesize());
+
+    void *vm = mmap(nullptr, getpagesize(), PROT_READ | PROT_WRITE, MAP_SHARED, dmabuf.get(), 0);
+    ASSERT_NE(vm, MAP_FAILED);
+
+    ASSERT_EQ(readRss(), 2*getpagesize());
+
+    dmabuf.reset();
+    ASSERT_EQ(readRss(), 2*getpagesize());
+
+    void *new_vm = mremap(vm, getpagesize(), getpagesize(), MREMAP_MAYMOVE | MREMAP_DONTUNMAP,
+                          NULL);
+    ASSERT_EQ(new_vm, MAP_FAILED);
+
+    ASSERT_EQ(munmap(vm, getpagesize()), 0);
+    ASSERT_EQ(readRss(), 0);
+}
+
 TEST_F(ProcfsDmabufRssApiChecker, RssHwm) {
     if (!std::filesystem::exists(RSS_HWM_PATH))
             GTEST_SKIP() << "Kernel does not have dmabuf procfs RSS HWM API: " << RSS_HWM_PATH
