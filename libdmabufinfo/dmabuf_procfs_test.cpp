@@ -128,6 +128,31 @@ TEST_F(ProcfsDmabufRssApiChecker, AllocateThenDupThenCloseFDs) {
     ASSERT_EQ(readRss(), 0);
 }
 
+TEST_F(ProcfsDmabufRssApiChecker, Dup2ReplacesExistingFD) {
+    ASSERT_EQ(readRss(), 0);
+
+    android::base::unique_fd dmabuf1 = allocateDmabuf(getpagesize());
+    ASSERT_TRUE(dmabuf1.ok());
+    ASSERT_EQ(readRss(), getpagesize());
+
+    android::base::unique_fd dmabuf2 = allocateDmabuf(2*getpagesize());
+    ASSERT_TRUE(dmabuf2.ok());
+    ASSERT_EQ(readRss(), 3*getpagesize());
+
+    // Replace dmabuf2's FD with dmabuf1's FD
+    // dmabuf2's underlying buffer should be released and RSS should drop
+    int fd = dup2(dmabuf1.get(), dmabuf2.get());
+    ASSERT_EQ(fd, dmabuf2.get());
+    ASSERT_EQ(readRss(), getpagesize());
+
+    // dmabuf1 and dmabuf2 (== fd) now refer to the same buffer
+    dmabuf1.reset();
+    ASSERT_EQ(readRss(), getpagesize());
+
+    dmabuf2.reset();
+    ASSERT_EQ(readRss(), 0);
+}
+
 TEST_F(ProcfsDmabufRssApiChecker, AllocateThenCloseTwoFDs) {
     ASSERT_EQ(readRss(), 0);
 
