@@ -429,7 +429,7 @@ bool ReadPerProcessGpuMem([[maybe_unused]] std::unordered_map<uint32_t, uint64_t
     out->clear();
 
     auto map_key = map.getFirstKey();
-    if (!map_key.ok()) {
+    if (!map_key.has_value()) {
         return true;
     }
 
@@ -438,7 +438,7 @@ bool ReadPerProcessGpuMem([[maybe_unused]] std::unordered_map<uint32_t, uint64_t
         uint32_t pid = key;  // BPF Key [32-bits GPU ID | 32-bits PID]
 
         auto gpu_mem = map.readValue(key);
-        if (!gpu_mem.ok()) {
+        if (!gpu_mem.has_value()) {
             LOG(ERROR) << "Invalid file format: " << kBpfGpuMemTotalMap;
             return false;
         }
@@ -451,7 +451,7 @@ bool ReadPerProcessGpuMem([[maybe_unused]] std::unordered_map<uint32_t, uint64_t
         }
 
         map_key = map.getNextKey(key);
-    } while (map_key.ok());
+    } while (map_key.has_value());
 
     return true;
 #else
@@ -478,7 +478,7 @@ bool ReadProcessGpuUsageKb([[maybe_unused]] uint32_t pid, [[maybe_unused]] uint3
 
     auto res = map.readValue(kBpfKeyGpuUsage);
 
-    if (res.ok()) {
+    if (res.has_value()) {
         gpu_mem = res.value();
     } else if (res.error().code() == ENOENT) {
         gpu_mem = 0;
