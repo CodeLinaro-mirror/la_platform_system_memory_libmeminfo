@@ -1485,6 +1485,41 @@ kmalloc-128        60421  63328    128   32    1 : tunables    0    0    0 : sla
     ASSERT_EQ(slab_cache_stats["kmalloc-128"].totalMemUsageKb, (page_size * 1 * 1979) / 1024);
 }
 
+TEST(SysMemInfo, TestReadSlabInfoEmptyFile) {
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    std::string file = std::string(tf.path);
+
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    // Verifies that reading an empty file fails gracefully and doesn't leak memory
+    // This exercises the getline() failure path when reading the header.
+    ASSERT_FALSE(ReadSlabInfo(&slab_cache_stats, file));
+}
+
+TEST(SysMemInfo, TestReadSlabInfoMalformedHeader) {
+    std::string slabinfo = "slabinfo - version: 2\n";
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(slabinfo, tf.fd));
+    std::string file = std::string(tf.path);
+
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    // Verifies that a malformed header is rejected and memory is freed.
+    ASSERT_FALSE(ReadSlabInfo(&slab_cache_stats, file));
+}
+
+TEST(SysMemInfo, TestReadSlabInfoOnlyHeader) {
+    std::string slabinfo = "slabinfo - version: 2.1\n";
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(slabinfo, tf.fd));
+    std::string file = std::string(tf.path);
+
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    // Verifies that a file with only a header fails gracefully when trying to read the second line.
+    ASSERT_FALSE(ReadSlabInfo(&slab_cache_stats, file));
+}
+
 TEST(ProcMemInfo, ParseSizeToBytes_Valid) {
     EXPECT_EQ(std::optional<uint64_t>(0), ParseSizeToBytes("0MB"));
     EXPECT_EQ(std::optional<uint64_t>(1024), ParseSizeToBytes("1024B"));
