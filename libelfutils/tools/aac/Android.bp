@@ -37,6 +37,7 @@ cc_binary_host {
     target: {
         windows: {
             enabled: true,
+            compile_multilib: "64",
         },
         android: {
             shared_libs: ["libz"],
