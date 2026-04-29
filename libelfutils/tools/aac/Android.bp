@@ -34,10 +34,10 @@ cc_binary_host {
         "libbase",
         "liblog",
     ],
+    compile_multilib: "64",
     target: {
         windows: {
             enabled: true,
-            compile_multilib: "64",
         },
         android: {
             shared_libs: ["libz"],
