@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! Cmdline wrapper around cachestat syscall.
+//! Cmdline wrapper around cachestat syscall. See `man 2 cachestat`.
 
 use cachestat_bindgen::__NR_cachestat;
 use cachestat_bindgen::cachestat;
