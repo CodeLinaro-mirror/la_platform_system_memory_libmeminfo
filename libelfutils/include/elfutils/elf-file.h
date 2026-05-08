@@ -22,7 +22,7 @@
 #include <string>
 #include <vector>
 
-#ifdef _WIN32
+#if defined(__APPLE__) || defined(_WIN32)
 #include <linux/elf.h>
 #else
 #include <elf.h>
