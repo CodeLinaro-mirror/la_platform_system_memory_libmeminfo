@@ -330,6 +330,5 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    std::cout << "Successfully generated invalid ELF: " << outputPath << "\n";
     return EXIT_SUCCESS;
 }
