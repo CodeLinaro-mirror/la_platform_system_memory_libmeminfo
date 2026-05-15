@@ -1580,6 +1580,7 @@ TEST(ProcMemInfo, ParseSizeToBytes_Invalid) {
 }
 
 TEST(AndroidProcessHeaps, TestExtractAndroidBitmapStats) {
+    // clang-format off
     std::string smaps =
             "12c00000-12c64000 rw-s 00000000 00:01 123                /dev/ashmem/bitmap/allocate_0_100x100_size-40000_id-123 (deleted)\n"
             "Size:                400 kB\n"
@@ -1593,6 +1594,7 @@ TEST(AndroidProcessHeaps, TestExtractAndroidBitmapStats) {
             "12d3c000-12d4c000 rw-s 00000000 00:01 126                /memfd:bitmap (deleted)\n"
             "Size:                 64 kB\n"
             "Pss:                  64 kB\n";
+    // clang-format on
 
     TemporaryFile tf;
     ASSERT_TRUE(tf.fd != -1);
@@ -1608,6 +1610,182 @@ TEST(AndroidProcessHeaps, TestExtractAndroidBitmapStats) {
     EXPECT_EQ(bitmap_stats.total_size_kb, 928);
     EXPECT_EQ(bitmap_stats.unique_count, 4);
     EXPECT_EQ(bitmap_stats.unique_size_kb, 928);
+}
+
+
+
+
+// Verifies ProcMemInfo::SmapsOrRollup member function on a live process.
+// This test is primarily run to ensure code coverage for the SmapsOrRollup path.
+// Detailed verification of the parsed values is covered by other unit tests.
+TEST(ProcMemInfo, SmapsOrRollupMemberTest) {
+    ProcMemInfo proc_mem(pid);
+    MemUsage stats;
+    ASSERT_TRUE(proc_mem.SmapsOrRollup(&stats));
+}
+
+// Verifies ProcMemInfo::SmapsOrRollupPss member function on a live process.
+TEST(ProcMemInfo, SmapsOrRollupPssMemberTest) {
+    ProcMemInfo proc_mem(pid);
+    uint64_t pss;
+    ASSERT_TRUE(proc_mem.SmapsOrRollupPss(&pss));
+    EXPECT_GT(pss, 0);
+}
+
+// Verifies ProcMemInfo::StatusVmRSS member function on a live process.
+TEST(ProcMemInfo, StatusVmRSSMemberTest) {
+    ProcMemInfo proc_mem(pid);
+    uint64_t rss;
+    ASSERT_TRUE(proc_mem.StatusVmRSS(&rss));
+    EXPECT_GT(rss, 0);
+}
+
+// Verifies ProcMemInfo::ForEachVmaFromMaps overload with buffer reuse.
+TEST(ProcMemInfo, ForEachVmaFromMapsBufferTest) {
+    ProcMemInfo proc_mem(pid);
+    std::string buffer;
+    int count = 0;
+    ASSERT_TRUE(proc_mem.ForEachVmaFromMaps(
+            [&](Vma&) {
+                count++;
+                return true;
+            },
+            buffer));
+    EXPECT_GT(count, 0);
+    EXPECT_FALSE(buffer.empty());
+}
+
+// Verifies ProcMemInfo::Smaps with swap offset collection enabled.
+TEST(ProcMemInfo, SmapsSwapOffsetCollectionTest) {
+    if (getuid() != 0) {
+        GTEST_SKIP() << "Requires root access to read page map";
+    }
+    ProcMemInfo proc_mem(pid);
+    auto vmas = proc_mem.Smaps("", true, true);
+    EXPECT_GT(vmas.size(), 0);
+}
+
+// Verifies repeated Smaps calls return the same result.
+TEST(ProcMemInfo, SmapsEarlyReturnTest) {
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    ProcMemInfo proc_mem(pid);
+    const auto& vmas1 = proc_mem.Smaps(path);
+    const auto& vmas2 = proc_mem.Smaps(path);
+    EXPECT_EQ(&vmas1, &vmas2);
+}
+
+// Verifies ForEachExistingVma error paths.
+TEST(ProcMemInfo, ForEachExistingVmaErrorTest) {
+    ProcMemInfo proc_mem(pid);
+    EXPECT_FALSE(proc_mem.ForEachExistingVma([](Vma&) { return true; }));
+
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    // Ensure that maps_ is not empty before testing ForEachExistingVma() early abort,
+    // as ForEachExistingVma() fails immediately if maps_ is empty.
+    const auto& vmas = proc_mem.Smaps(path);
+    ASSERT_FALSE(vmas.empty());
+
+    EXPECT_FALSE(proc_mem.ForEachExistingVma([](Vma&) { return false; }));
+}
+
+// Verifies standalone *FromFile functions with invalid paths.
+TEST(ProcMemInfo, FromFileInvalidPathTest) {
+    MemUsage stats;
+    EXPECT_FALSE(SmapsOrRollupFromFile("/nonexistent/path", &stats));
+
+    uint64_t pss;
+    EXPECT_FALSE(SmapsOrRollupPssFromFile("/nonexistent/path", &pss));
+
+    uint64_t rss;
+    EXPECT_FALSE(StatusVmRSSFromFile("/nonexistent/path", &rss));
+}
+
+// Verifies error handling when calling methods on an invalid PID.
+TEST(ProcMemInfo, InvalidPidErrorTest) {
+    ProcMemInfo proc_mem(-1);
+    EXPECT_TRUE(proc_mem.Maps().empty());
+    EXPECT_TRUE(proc_mem.MapsWithoutUsageStats().empty());
+    EXPECT_EQ(proc_mem.Usage().pss, 0);
+    EXPECT_TRUE(proc_mem.SwapOffsets().empty());
+
+    std::vector<uint64_t> pagemap;
+    Vma fake_vma = {0x1000, 0x2000, 0, 0, "", 0, false};
+    EXPECT_FALSE(proc_mem.PageMap(fake_vma, &pagemap));
+
+    EXPECT_TRUE(proc_mem.Smaps("", false, true).empty());
+    EXPECT_FALSE(proc_mem.FillInVmaStats(fake_vma));
+
+    EXPECT_FALSE(ProcMemInfo::ResetWorkingSet(-1));
+
+    ProcMemInfo proc_mem_wss(-1, true);
+    EXPECT_EQ(proc_mem_wss.Wss().pss, 0);
+}
+
+TEST(ProcMemInfo, ForEachVmaFromFileErrorTest) {
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string smaps_path =
+            ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    std::string maps_path =
+            ::android::base::StringPrintf("%s/testdata1/maps_short", exec_dir.c_str());
+
+    // Verify that the files open and parse successfully with a callback that returns true,
+    // ensuring that the subsequent EXPECT_FALSE failures are strictly caused by the callback
+    // returning false.
+    ASSERT_TRUE(ForEachVmaFromFile(smaps_path, [](Vma&) { return true; }, true));
+    ASSERT_TRUE(ForEachVmaFromFile(maps_path, [](Vma&) { return true; }, false));
+    EXPECT_FALSE(ForEachVmaFromFile(smaps_path, [](Vma&) { return false; }, true));
+    EXPECT_FALSE(ForEachVmaFromFile(maps_path, [](Vma&) { return false; }, false));
+
+    int count = 0;
+    EXPECT_FALSE(ForEachVmaFromFile(
+            smaps_path,
+            [&count](Vma&) {
+                count++;
+                return count < 6;
+            },
+            true));
+
+    TemporaryFile tf;
+    ASSERT_TRUE(::android::base::WriteStringToFile("invalid maps line\n", tf.path));
+    EXPECT_FALSE(ForEachVmaFromFile(tf.path, [](Vma&) { return true; }, false));
+}
+
+TEST(ProcMemInfo, WssTest) {
+    ProcMemInfo proc_mem(pid, true);
+    const MemUsage& wss = proc_mem.Wss();
+    EXPECT_GT(wss.vss, 0);
+}
+
+TEST(ProcMemInfo, SmapsErrorTest) {
+    ProcMemInfo proc_mem(-1);
+    EXPECT_TRUE(proc_mem.Smaps("").empty());
+
+    ProcMemInfo proc_mem_valid(pid);
+    EXPECT_TRUE(proc_mem_valid.Smaps("/nonexistent/path").empty());
+}
+
+TEST(ProcMemInfo, PreadErrorTest) {
+    ProcMemInfo proc_mem(pid);
+    // 0x7fffffffffff0000 is an unmapped high userspace address.
+    // FillInVmaStats (which reads pagemap) for it should fail.
+    Vma invalid_vma = {0x7fffffffffff0000, 0x7fffffffffff1000, 0, 0, "", 0, false};
+    EXPECT_FALSE(proc_mem.FillInVmaStats(invalid_vma));
+
+    TemporaryFile tf;
+    ASSERT_TRUE(::android::base::WriteStringToFile(
+            "7fffffffffff0000-7fffffffffff1000 rw-p 0000 00:00 0 [anon]\n", tf.path));
+    EXPECT_TRUE(proc_mem.Smaps(tf.path, true, true).empty());
+}
+
+TEST(ProcMemInfo, PageMapPreadErrorTest) {
+    ProcMemInfo proc_mem(pid);
+    std::vector<uint64_t> pagemap;
+    // 0x7fffffffffff0000 is an unmapped high userspace address.
+    // PageMap (which reads pagemap) for it should fail.
+    Vma invalid_vma = {0x7fffffffffff0000, 0x7fffffffffff1000, 0, 0, "", 0, false};
+    EXPECT_FALSE(proc_mem.PageMap(invalid_vma, &pagemap));
 }
 
 int main(int argc, char** argv) {
