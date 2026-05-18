@@ -69,7 +69,7 @@ class ElfParser {
             return false;
         }
 
-        mElfStream.seekg(0);
+        mElfStream.seekg(mElfFile.getBaseOffset());
         mElfStream.read((char*)&mElfFile.mEhdr, sizeof(mElfFile.mEhdr));
 
         mParsedExecutableHeader = (mElfStream.gcount() == sizeof(mElfFile.mEhdr));
@@ -79,7 +79,10 @@ class ElfParser {
     bool parseProgramHeaders() {
         if (mParsedProgramHeaders) return true;
 
-        uint64_t phOffset = mElfFile.mEhdr.e_phoff;
+        uint64_t phOffset;
+        if (__builtin_add_overflow(mElfFile.getBaseOffset(), mElfFile.mEhdr.e_phoff, &phOffset)) {
+            return false;
+        }
         uint16_t phNum = mElfFile.mEhdr.e_phnum;
 
         if (!mElfStream) {
@@ -117,7 +120,10 @@ class ElfParser {
     bool parseSectionHeaders() {
         if (mParsedSectionHeaders) return true;
 
-        uint64_t shOffset = mElfFile.mEhdr.e_shoff;
+        uint64_t shOffset;
+        if (__builtin_add_overflow(mElfFile.getBaseOffset(), mElfFile.mEhdr.e_shoff, &shOffset)) {
+            return false;
+        }
         uint16_t shNum = mElfFile.mEhdr.e_shnum;
 
         if (!mElfStream) {
@@ -196,7 +202,10 @@ class ElfParser {
         }
 
         const auto& shdr = mElfFile.mShdrs[index];
-        uint64_t sOffset = shdr.sh_offset;
+        uint64_t sOffset;
+        if (__builtin_add_overflow(mElfFile.getBaseOffset(), shdr.sh_offset, &sOffset)) {
+            return false;
+        }
         uint64_t sSize = shdr.sh_size;
         uint32_t sType = shdr.sh_type;
 

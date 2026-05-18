@@ -75,15 +75,16 @@ typedef struct {
 // https://cs.android.com/android/platform/superproject/main/+/main:bionic/libc/kernel/uapi/linux/elf.h
 class ElfFile {
   public:
-    static std::unique_ptr<ElfFile> create(const std::string& path);
+    static std::unique_ptr<ElfFile> create(const std::string& path, off64_t offset = 0);
     // Creates an ElfFile object by reading just the ELF identifier to determine
     // if it is a 32-bit or 64-bit file. Returns an unparsed ElfFile object of
     // the correct type, or nullptr if the file is not a valid ELF file.
-    static std::unique_ptr<ElfFile> createFromIdent(const std::string& path);
+    static std::unique_ptr<ElfFile> createFromIdent(const std::string& path, off64_t offset = 0);
     virtual ~ElfFile() = default;
     virtual bool is32Bit() const = 0;
     virtual bool is64Bit() const = 0;
     virtual const std::string& getPath() const = 0;
+    virtual off64_t getBaseOffset() const = 0;
     virtual const std::vector<Elf_Sc>& getSections() const = 0;
     virtual std::optional<int64_t> getMinLoadSegmentAlignment() const = 0;
     virtual bool parseProgramHeaders() = 0;
@@ -114,12 +115,13 @@ class ElfFileImpl : public ElfFile {
     using Elf_Shdr = Shdr_t;
     using Elf_Dyn = Dyn_t;
 
-    ElfFileImpl(const std::string& path) : mPath(path) {}
+    ElfFileImpl(const std::string& path, off64_t offset = 0) : mPath(path), mBaseOffset(offset) {}
     virtual ~ElfFileImpl() = default;
 
     bool is32Bit() const override { return std::is_same<Ehdr_t, Elf32_Ehdr>::value; }
     bool is64Bit() const override { return std::is_same<Ehdr_t, Elf64_Ehdr>::value; }
     const std::string& getPath() const override { return mPath; }
+    off64_t getBaseOffset() const override { return mBaseOffset; }
     const std::vector<Elf_Sc>& getSections() const override { return mSections; }
     std::optional<int64_t> getMinLoadSegmentAlignment() const override;
 
@@ -140,6 +142,10 @@ class ElfFileImpl : public ElfFile {
     std::vector<Elf_Shdr> mShdrs;
     std::vector<Elf_Sc> mSections;
     const std::string mPath;
+    // The file offset where the ELF structure begins. This is usually 0,
+    // but can be non-zero when the ELF file is embedded inside another file
+    // (for example, an uncompressed .so library inside an APK archive).
+    off64_t mBaseOffset;
 
     // Grant friendship to ElfParserImpl as it needs to populate the ElfFileImpl fields.
     template <typename>
