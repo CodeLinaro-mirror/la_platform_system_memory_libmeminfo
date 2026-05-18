@@ -68,50 +68,10 @@ cc_library {
     min_sdk_version: "S",
 }
 
-cc_test {
-    name: "libmeminfo_test",
-    test_suites: ["device-tests"],
-    defaults: ["libmeminfo_defaults"],
-    require_root: true,
-
-    static_libs: [
-        "libmeminfo",
-        "libbase",
-        "liblog",
-        "libsmapinfo",
-    ],
-
-    shared_libs: [
-        "libvintf",
-    ],
-
-    srcs: [
-        "libmeminfo_test.cpp",
-        "tests/smapinfo_tools_test.cpp",
-    ],
-
-    data: [
-        "testdata1/*",
-        "testdata2/*",
-        "testdata/**/*",
-    ],
-}
-
-cc_benchmark {
-    name: "libmeminfo_benchmark",
-    srcs: [
-        "libmeminfo_benchmark.cpp",
-    ],
-    static_libs: [
-        "libbase",
-        "liblog",
-        "libmeminfo",
-        "libprocinfo",
-    ],
-
-    data: [
-        "testdata1/*",
-    ],
+cc_library_headers {
+    name: "libmeminfo_private_headers",
+    export_include_dirs: ["."],
+    host_supported: true,
 }
 
 cc_library_headers {
