@@ -28,17 +28,23 @@ cc_test {
         "libmeminfo",
         "libbase",
         "liblog",
+        "libsmapinfo",
     ],
 
     shared_libs: ["libvintf"],
 
     srcs: [
-        "libmeminfo_test.cpp",
+        "androidprocheaps_test.cpp",
+        "pageacct_test.cpp",
+        "procmeminfo_test.cpp",
+        "sysmeminfo_test.cpp",
+        "smapinfo_tools_test.cpp",
     ],
 
     data: [
         "testdata1/*",
         "testdata2/*",
+        "testdata/**/*",
     ],
 }
 
