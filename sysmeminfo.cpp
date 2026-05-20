@@ -47,14 +47,23 @@
 #include <android-base/unique_fd.h>
 #include <dmabufinfo/dmabuf_per_buffer_stats.h>
 
-#include "meminfo_private.h"
+#include <meminfo/procmeminfo.h>
 #include "libdmabufinfo/dmabuf_sysfs_stats.h"
+#include "meminfo_private.h"
 
 namespace android {
 namespace meminfo {
 
 using DmabufTotal = dmabufinfo::DmabufTotal;
 using ExporterName = dmabufinfo::DmabufPerBufferStats::ExporterName;
+
+static std::string redirect_path(const std::string& path) {
+    std::string redirected_path = path;
+    if (android::base::StartsWith(redirected_path, "/proc/")) {
+        redirected_path.replace(0, 5, get_procfs_dir());
+    }
+    return redirected_path;
+}
 
 bool SysMemInfo::ReadMemInfo(const char* path) {
     return ReadMemInfo(path, SysMemInfo::kDefaultSysMemInfoTags.size(),
@@ -96,9 +105,10 @@ uint64_t SysMemInfo::ReadVmallocInfo() {
 bool SysMemInfo::ReadMemInfo(const char* path, size_t ntags, const std::string_view* tags,
                              std::function<void(std::string_view, uint64_t)> store_val) {
     char buffer[4096];
-    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    std::string redirected_path = redirect_path(path);
+    int fd = open(redirected_path.c_str(), O_RDONLY | O_CLOEXEC);
     if (fd < 0) {
-        PLOG(ERROR) << "Failed to open file :" << path;
+        PLOG(ERROR) << "Failed to open file :" << redirected_path;
         return false;
     }
 
@@ -267,8 +277,10 @@ bool SysMemInfo::GetTotalMemCompacted(const char* zram_dev, uint64_t* out_mem_co
 
 // Public methods
 uint64_t ReadVmallocInfo(const char* path) {
+    std::string redirected_path = redirect_path(path);
     uint64_t vmalloc_total = 0;
-    auto fp = std::unique_ptr<FILE, decltype(&fclose)>{fopen(path, "re"), fclose};
+    auto fp =
+            std::unique_ptr<FILE, decltype(&fclose)>{fopen(redirected_path.c_str(), "re"), fclose};
     if (fp == nullptr) {
         return vmalloc_total;
     }
@@ -648,9 +660,10 @@ bool ReadSlabInfo(std::unordered_map<std::string, SlabCacheStats>* out,
     }
     out->clear();
 
-    std::ifstream slabInfoFile(slabInfoPath);
+    std::string redirected_path = redirect_path(slabInfoPath);
+    std::ifstream slabInfoFile(redirected_path);
     if (!slabInfoFile) {
-        PLOG(ERROR) << "Failed to read slabinfo file: " << slabInfoPath;
+        PLOG(ERROR) << "Failed to read slabinfo file: " << redirected_path;
         return false;
     }
 

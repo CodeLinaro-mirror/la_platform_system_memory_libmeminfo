@@ -183,5 +183,12 @@ std::string EscapeCsvString(const std::string& raw);
 
 std::string EscapeJsonString(const std::string& raw);
 
+// Sets the global procfs base directory path.
+// Used during offline testing to redirect all /proc path accesses to a stashed mock directory.
+void set_procfs_dir(const std::string& path);
+
+// Gets the current global procfs base directory path. Defaults strictly to "/proc".
+std::string get_procfs_dir();
+
 }  // namespace meminfo
 }  // namespace android
