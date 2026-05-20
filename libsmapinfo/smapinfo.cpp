@@ -49,7 +49,8 @@ using ::android::meminfo::Vma;
 
 bool get_all_pids(std::set<pid_t>* pids) {
     pids->clear();
-    std::unique_ptr<DIR, int (*)(DIR*)> procdir(opendir("/proc"), closedir);
+    std::unique_ptr<DIR, int (*)(DIR*)> procdir(
+            opendir(::android::meminfo::get_procfs_dir().c_str()), closedir);
     if (!procdir) return false;
 
     struct dirent* dir;
@@ -166,7 +167,8 @@ static bool populate_procs(struct params* params, uint64_t pgflags, uint64_t pgf
             // Check to see if the process is still around, skip the process if the proc
             // directory is inaccessible. It was most likely killed while creating the process
             // record.
-            std::string procdir = StringPrintf("/proc/%d", pid);
+            std::string procdir =
+                    StringPrintf("%s/%d", ::android::meminfo::get_procfs_dir().c_str(), pid);
             if (access(procdir.c_str(), F_OK | R_OK)) continue;
 
             // Warn if we failed to gather process stats even while it is still alive.

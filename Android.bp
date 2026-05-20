@@ -78,17 +78,22 @@ cc_test {
         "libmeminfo",
         "libbase",
         "liblog",
+        "libsmapinfo",
     ],
 
-    shared_libs: ["libvintf"],
+    shared_libs: [
+        "libvintf",
+    ],
 
     srcs: [
         "libmeminfo_test.cpp",
+        "tests/smapinfo_tools_test.cpp",
     ],
 
     data: [
         "testdata1/*",
         "testdata2/*",
+        "testdata/**/*",
     ],
 }
 

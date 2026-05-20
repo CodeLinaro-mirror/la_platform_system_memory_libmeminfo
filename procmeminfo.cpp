@@ -53,13 +53,10 @@ std::string get_procfs_dir() {
 
 // List of VMA names that we don't want to process:
 //   - On ARM32, [vectors] is a special VMA that is outside of pagemap range.
-//   - On x86, [vsyscall] is a kernel memory that is outside of pagemap range.
-static const std::vector<std::string> g_excluded_vmas = {
-    "[vectors]",
-#ifdef __x86_64__
-    "[vsyscall]"
-#endif
-};
+//   - [vsyscall] is a kernel memory that is outside of pagemap range on x86.
+//     We exclude it on all architectures to support offline verification
+//     on non-x86 architectures using stashed x86 testdata (which contains it).
+static const std::vector<std::string> g_excluded_vmas = {"[vectors]", "[vsyscall]"};
 
 static void add_mem_usage(MemUsage* to, const MemUsage& from) {
     to->vss += from.vss;

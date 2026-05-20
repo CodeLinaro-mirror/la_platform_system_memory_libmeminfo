@@ -24,16 +24,14 @@
 
 #include <android-base/file.h>
 #include <android-base/parseint.h>
-#include <android-base/stringprintf.h>
 #include <android-base/strings.h>
 #include <meminfo/procmeminfo.h>
+#include <format>
 
 #include <processrecord.h>
 
 namespace android {
 namespace smapinfo {
-
-using ::android::base::StringPrintf;
 using ::android::meminfo::MemUsage;
 using ::android::meminfo::ProcMemInfo;
 using ::android::meminfo::Vma;
@@ -49,7 +47,7 @@ ProcessRecord::ProcessRecord(pid_t pid, bool get_wss, uint64_t pgflags, uint64_t
       zswap_(0) {
     // cmdline_ only needs to be populated if this record will be used by procrank/librank.
     if (get_cmdline) {
-        std::string fname = StringPrintf("/proc/%d/cmdline", pid);
+        std::string fname = std::format("{}/{}/cmdline", ::android::meminfo::get_procfs_dir(), pid);
         if (!::android::base::ReadFileToString(fname, &cmdline_)) {
             err << "Failed to read cmdline from: " << fname << "\n";
             cmdline_ = "<unknown>";
@@ -64,7 +62,7 @@ ProcessRecord::ProcessRecord(pid_t pid, bool get_wss, uint64_t pgflags, uint64_t
         // If there is no cmdline (empty, not <unknown>), a kernel thread will have comm. This only
         // matters for bug reports, which output 'SHOW MAP <pid>: <cmdline>' as section titles.
         if (cmdline_.empty()) {
-            fname = StringPrintf("/proc/%d/comm", pid);
+            fname = std::format("{}/{}/comm", ::android::meminfo::get_procfs_dir(), pid);
             if (!::android::base::ReadFileToString(fname, &cmdline_)) {
                 err << "Failed to read comm from: " << fname << "\n";
             }
@@ -73,13 +71,14 @@ ProcessRecord::ProcessRecord(pid_t pid, bool get_wss, uint64_t pgflags, uint64_t
             if (auto pos = cmdline_.find_last_of('\n'); pos != std::string::npos) {
                 cmdline_.erase(pos);
             }
-            cmdline_ = StringPrintf("[%s]", cmdline_.c_str());
+            cmdline_ = std::format("[{}]", cmdline_);
         }
     }
 
     // oomadj_ only needs to be populated if this record will be used by procrank/librank.
     if (get_oomadj) {
-        std::string fname = StringPrintf("/proc/%d/oom_score_adj", pid);
+        std::string fname =
+                std::format("{}/{}/oom_score_adj", ::android::meminfo::get_procfs_dir(), pid);
         std::string oom_score;
         if (!::android::base::ReadFileToString(fname, &oom_score)) {
             err << "Failed to read oom_score_adj file: " << fname << "\n";

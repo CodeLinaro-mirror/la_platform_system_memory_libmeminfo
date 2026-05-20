@@ -31,7 +31,7 @@ cc_defaults {
     ],
 }
 
-cc_library_shared {
+cc_library {
     name: "libsmapinfo",
     host_supported: true,
     defaults: ["smapinfo_defaults"],
