@@ -30,7 +30,7 @@ namespace android {
 namespace smapinfo {
 
 // The user-specified order to sort processes.
-enum class SortOrder { BY_PSS = 0, BY_RSS, BY_USS, BY_VSS, BY_SWAP, BY_OOMADJ };
+enum class SortOrder { BY_PSS = 0, BY_RSS, BY_USS, BY_VSS, BY_SWAP, BY_OOMADJ, BY_NONE };
 
 // Populates the input set with all pids present in the /proc directory. Only
 // returns false if /proc could not be opened, returns true otherwise.
@@ -62,6 +62,16 @@ bool run_showmap(pid_t pid, const std::string& filename, bool terse, bool verbos
                  bool quiet, android::meminfo::Format format,
                  std::map<pid_t, ProcessRecord>* processrecords_ptr, std::ostream& out,
                  std::ostream& err);
+
+// Displays procmem information for the provided pid.
+// Returns false if maps could not be read or if reset_wss is true but reset failed.
+bool run_procmem(pid_t pid, bool show_wss, bool hide_zeroes, bool use_pageidle, bool reset_wss,
+                 SortOrder sort_order, std::ostream& out, std::ostream& err);
+
+// Displays wsstop information for the provided pid.
+// Returns false if kernel lacks page idle support.
+bool run_wsstop(pid_t pid, int32_t delay, int32_t total, bool only_private, std::ostream& out,
+                std::ostream& err);
 
 // Runs procrank, librank, and showmap with a single read of smaps. Default
 // arguments are used for all tools (except quiet output for showmap). This

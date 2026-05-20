@@ -414,3 +414,48 @@ TEST_F(SmapinfoToolsTest, TestShowmapDefault) {
     EXPECT_NE(output.find("virtual"), std::string::npos);
     EXPECT_NE(output.find("shared   shared  private  private"), std::string::npos);
 }
+
+/**
+ * @brief Verifies RAW output headers of procmem.
+ */
+TEST_F(SmapinfoToolsTest, TestProcmemDefault) {
+    std::stringstream out, err;
+
+    bool success = android::smapinfo::run_procmem(1, false, false, false, false,
+                                                  android::smapinfo::SortOrder::BY_NONE, out, err);
+
+    ASSERT_TRUE(success);
+    std::string output = out.str();
+    ASSERT_FALSE(output.empty());
+
+    // Verify exact RAW procmem headers and layout structure
+    EXPECT_NE(output.find("    Vss      Rss      Pss      Uss     ShCl     ShDi     PrCl     PrDi  "
+                          "    THP    Flags  Name"),
+              std::string::npos);
+    EXPECT_NE(output.find("TOTAL"), std::string::npos);
+}
+
+/**
+ * @brief Verifies wsstop headers if kernel supports page idle.
+ *
+ * Since this test runs on the device, we skip it if the Cuttlefish kernel
+ * lacks page idle tracking support (expected behavior). If supported, we run
+ * 1 sample iteration and verify the headers.
+ */
+TEST_F(SmapinfoToolsTest, TestWsstopDefault) {
+    if (!android::meminfo::PageAcct::KernelHasPageIdle()) {
+        GTEST_SKIP() << "Kernel does not support Idle page tracking, skipping wsstop test";
+    }
+
+    std::stringstream out, err;
+    // Run once (total = 1) with 0 delay
+    bool success = android::smapinfo::run_wsstop(1, 0, 1, false, out, err);
+
+    ASSERT_TRUE(success);
+    std::string output = out.str();
+    ASSERT_FALSE(output.empty());
+
+    // Verify exact wsstop headers
+    EXPECT_NE(output.find("virtual                        shared    shared   private   private"),
+              std::string::npos);
+}

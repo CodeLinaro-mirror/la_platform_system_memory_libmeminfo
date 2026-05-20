@@ -36,8 +36,12 @@ cc_library {
     host_supported: true,
     defaults: ["smapinfo_defaults"],
     export_include_dirs: ["include"],
-    srcs: ["processrecord.cpp",
-           "smapinfo.cpp"],
+    srcs: [
+        "processrecord.cpp",
+        "smapinfo.cpp",
+        "procmem.cpp",
+        "wsstop.cpp",
+    ],
     target: {
         darwin: {
             enabled: false,
