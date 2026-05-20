@@ -28,7 +28,7 @@
 namespace android {
 namespace elfutils {
 
-std::unique_ptr<ElfFile> ElfFile::createFromIdent(const std::string& path, off64_t offset) {
+std::unique_ptr<ElfFile> ElfFile::createFromIdent(const std::string& path, uint64_t offset) {
     std::ifstream elfStream(path, std::ios::binary);
     if (!elfStream) {
         return {};
@@ -61,7 +61,7 @@ std::unique_ptr<ElfFile> ElfFile::createFromIdent(const std::string& path, off64
     return {};
 }
 
-std::unique_ptr<ElfFile> ElfFile::create(const std::string& path, off64_t offset) {
+std::unique_ptr<ElfFile> ElfFile::create(const std::string& path, uint64_t offset) {
     auto elfFile = createFromIdent(path, offset);
     if (!elfFile) {
         return {};
