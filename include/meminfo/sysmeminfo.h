@@ -152,6 +152,7 @@ std::optional<uint64_t> ParseSizeToBytes(const std::string& str);
 uint64_t ReadVmallocInfo(const char* path = "/proc/vmallocinfo");
 
 // Read DMA-BUF heap pools allocation size in kb
+[[deprecated("dmabuf heap pools are no longer supported by the platform")]]
 bool ReadDmabufHeapPoolsSizeKb(uint64_t* size,
                             const std::string& path = "/sys/kernel/dma_heap/total_pools_kb");
 
