@@ -29,7 +29,7 @@ namespace android {
 namespace elfutils {
 
 int ElfIterator::forEachElfFromDir(const std::string& dir, const ElfCallback& callback,
-                                   bool unwrapZips) {
+                                   bool unwrapZips, const std::string& sourceArchive) {
     int nrParsed = 0;
 
     for (const fs::directory_entry& dirEntry : fs::recursive_directory_iterator(dir)) {
@@ -46,8 +46,8 @@ int ElfIterator::forEachElfFromDir(const std::string& dir, const ElfCallback& ca
                 fs::path stagedEntriesRootDir = "";
                 bool allPassed = stageArchiveContents(file, stagedEntriesRootDir);
                 if (allPassed) {
-                    nrParsed +=
-                            forEachElfFromDir(stagedEntriesRootDir.string(), callback, unwrapZips);
+                    nrParsed += forEachElfFromDir(stagedEntriesRootDir.string(), callback,
+                                                  unwrapZips, file.string());
                 }
                 if (!stagedEntriesRootDir.empty()) {
                     std::error_code ec;
@@ -57,7 +57,16 @@ int ElfIterator::forEachElfFromDir(const std::string& dir, const ElfCallback& ca
             }
         }
 
-        std::unique_ptr<ElfFile> elfFile = ElfFile::create(file.string());
+        std::string originalPath = "";
+        if (!sourceArchive.empty()) {
+            std::error_code ec;
+            fs::path rel = fs::relative(file, dir, ec);
+            if (!ec) {
+                originalPath = rel.string();
+            }
+        }
+        std::unique_ptr<ElfFile> elfFile =
+                ElfFile::create(file.string(), 0, sourceArchive, originalPath);
         if (!elfFile) continue;
 
         nrParsed++;

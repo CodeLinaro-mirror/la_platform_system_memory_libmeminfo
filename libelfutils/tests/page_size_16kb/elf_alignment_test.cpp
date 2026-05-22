@@ -93,6 +93,15 @@ static bool isVendorPartition(const std::string path) {
     return !isSystemPartition(path);
 }
 
+static std::string getFileContextMsg(const ElfFile& elfFile) {
+    const std::string path = elfFile.getOriginalPath();
+    const std::string source = elfFile.getSourceArchive();
+    if (!source.empty()) {
+        return "File " + path + " (extracted from " + source + ")";
+    }
+    return "File " + path;
+}
+
 class ElfAlignmentTest : public ::testing::TestWithParam<std::string> {
   protected:
     static void loadAlignmentCb(ElfFile& elfFile) {
@@ -136,7 +145,7 @@ class ElfAlignmentTest : public ::testing::TestWithParam<std::string> {
         std::string errorMsg;
         EXPECT_TRUE(android::elfpolicy::VerifyLoadSegmentsAlignment(
                 elfFile, kRequiredMaxSupportedPageSize, errorMsg))
-                << "File " << path << " failed 16k compatibility check: " << errorMsg;
+                << getFileContextMsg(elfFile) << " failed 16k compatibility check: " << errorMsg;
 
         // Older toolchains have a bug in both GNU ld and LLVM lld which causes
         // the RELRO's end alignment to not respect the specified max-page-size.
@@ -152,7 +161,7 @@ class ElfAlignmentTest : public ::testing::TestWithParam<std::string> {
 
         EXPECT_TRUE(android::elfpolicy::VerifyRelroSegments(elfFile, kRequiredMaxSupportedPageSize,
                                                             errorMsg))
-                << "File " << path << " failed RELRO segment check: " << errorMsg;
+                << getFileContextMsg(elfFile) << " failed RELRO segment check: " << errorMsg;
     };
 
     static bool isLowRamDevice() { return android::base::GetBoolProperty(kLowRamProp, false); }
@@ -175,7 +184,7 @@ using ::android::elfutils::ElfIterator;
 
 // @VsrTest = 3.14.1
 TEST_P(ElfAlignmentTest, VerifyLoadSegmentAlignment) {
-    ElfIterator::forEachElfFromDir(GetParam(), &loadAlignmentCb);
+    ElfIterator::forEachElfFromDir(GetParam(), &loadAlignmentCb, true);
 }
 
 INSTANTIATE_TEST_SUITE_P(ElfTestPartitionsAligned, ElfAlignmentTest,
