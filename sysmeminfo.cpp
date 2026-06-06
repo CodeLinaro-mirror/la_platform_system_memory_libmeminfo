@@ -32,6 +32,7 @@
 #if defined(__ANDROID__) && !defined(__ANDROID_APEX__) && !defined(__ANDROID_VNDK__)
 #include "bpf/BpfMap.h"
 #endif
+#include <regex>
 #include <sstream>
 #include <string>
 #include <unordered_set>
@@ -41,14 +42,28 @@
 #include <android-base/file.h>
 #include <android-base/logging.h>
 #include <android-base/parseint.h>
+#include <android-base/strings.h>
 #include <android-base/stringprintf.h>
 #include <android-base/unique_fd.h>
-#include <dmabufinfo/dmabuf_sysfs_stats.h>
+#include <dmabufinfo/dmabuf_per_buffer_stats.h>
 
+#include <meminfo/procmeminfo.h>
+#include "libdmabufinfo/dmabuf_sysfs_stats.h"
 #include "meminfo_private.h"
 
 namespace android {
 namespace meminfo {
+
+using DmabufTotal = dmabufinfo::DmabufTotal;
+using ExporterName = dmabufinfo::DmabufPerBufferStats::ExporterName;
+
+static std::string redirect_path(const std::string& path) {
+    std::string redirected_path = path;
+    if (android::base::StartsWith(redirected_path, "/proc/")) {
+        redirected_path.replace(0, 5, get_procfs_dir());
+    }
+    return redirected_path;
+}
 
 bool SysMemInfo::ReadMemInfo(const char* path) {
     return ReadMemInfo(path, SysMemInfo::kDefaultSysMemInfoTags.size(),
@@ -90,9 +105,10 @@ uint64_t SysMemInfo::ReadVmallocInfo() {
 bool SysMemInfo::ReadMemInfo(const char* path, size_t ntags, const std::string_view* tags,
                              std::function<void(std::string_view, uint64_t)> store_val) {
     char buffer[4096];
-    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    std::string redirected_path = redirect_path(path);
+    int fd = open(redirected_path.c_str(), O_RDONLY | O_CLOEXEC);
     if (fd < 0) {
-        PLOG(ERROR) << "Failed to open file :" << path;
+        PLOG(ERROR) << "Failed to open file :" << redirected_path;
         return false;
     }
 
@@ -261,8 +277,10 @@ bool SysMemInfo::GetTotalMemCompacted(const char* zram_dev, uint64_t* out_mem_co
 
 // Public methods
 uint64_t ReadVmallocInfo(const char* path) {
+    std::string redirected_path = redirect_path(path);
     uint64_t vmalloc_total = 0;
-    auto fp = std::unique_ptr<FILE, decltype(&fclose)>{fopen(path, "re"), fclose};
+    auto fp =
+            std::unique_ptr<FILE, decltype(&fclose)>{fopen(redirected_path.c_str(), "re"), fclose};
     if (fp == nullptr) {
         return vmalloc_total;
     }
@@ -311,45 +329,36 @@ static bool ReadSysfsFile(const std::string& path, uint64_t* value) {
     return true;
 }
 
-bool ReadIonHeapsSizeKb(uint64_t* size, const std::string& path) {
-    return ReadSysfsFile(path, size);
+[[deprecated("Retained for binary compatibility for GRF")]]
+bool ReadIonHeapsSizeKb(uint64_t*, const std::string&) {
+    return false;
 }
 
-bool ReadIonPoolsSizeKb(uint64_t* size, const std::string& path) {
-    return ReadSysfsFile(path, size);
+[[deprecated("Retained for binary compatibility for GRF")]]
+bool ReadIonPoolsSizeKb(uint64_t*, const std::string&) {
+    return false;
 }
 
 bool ReadDmabufHeapPoolsSizeKb(uint64_t* size, const std::string& dma_heap_pool_size_path) {
     static bool support_dmabuf_heap_pool_size = [dma_heap_pool_size_path]() -> bool {
         bool ret = (access(dma_heap_pool_size_path.c_str(), R_OK) == 0);
-        if (!ret)
-            LOG(ERROR) << "Unable to read DMA-BUF heap total pool size, read ION total pool "
-                          "size instead.";
+        if (!ret) LOG(ERROR) << "Unable to read DMA-BUF heap total pool size";
         return ret;
     }();
 
-    if (!support_dmabuf_heap_pool_size) return ReadIonPoolsSizeKb(size);
+    if (!support_dmabuf_heap_pool_size) return false;
 
     return ReadSysfsFile(dma_heap_pool_size_path, size);
 }
 
-bool ReadDmabufHeapTotalExportedKb(uint64_t* size, const std::string& dma_heap_root_path,
-                                   const std::string& dmabuf_sysfs_stats_path) {
-    static bool support_dmabuf_heaps = [dma_heap_root_path]() -> bool {
-        bool ret = (access(dma_heap_root_path.c_str(), R_OK) == 0);
-        if (!ret) LOG(ERROR) << "DMA-BUF heaps not supported, read ION heap total instead.";
-        return ret;
-    }();
-
-    if (!support_dmabuf_heaps) return ReadIonHeapsSizeKb(size);
-
+static std::unordered_set<ExporterName> GetDmabufHeapNames(const std::string& dma_heap_root_path) {
     std::unique_ptr<DIR, int (*)(DIR*)> dir(opendir(dma_heap_root_path.c_str()), closedir);
 
     if (!dir) {
-        return false;
+        return {};
     }
 
-    std::unordered_set<std::string> heap_list;
+    std::unordered_set<ExporterName> heap_list;
     struct dirent* dent;
     while ((dent = readdir(dir.get()))) {
         if (!strcmp(dent->d_name, ".") || !strcmp(dent->d_name, "..")) continue;
@@ -357,20 +366,59 @@ bool ReadDmabufHeapTotalExportedKb(uint64_t* size, const std::string& dma_heap_r
         heap_list.insert(dent->d_name);
     }
 
-    if (heap_list.empty()) return false;
+    return heap_list;
+}
 
-    android::dmabufinfo::DmabufSysfsStats stats;
-    if (!android::dmabufinfo::GetDmabufSysfsStats(&stats, dmabuf_sysfs_stats_path)) return false;
-
-    auto exporter_info = stats.exporter_info();
-
-    *size = 0;
+static uint64_t AccumulateHeapTotals(const std::unordered_set<ExporterName>& heap_list,
+        const std::unordered_map<ExporterName, DmabufTotal>& exporter_info) {
+    uint64_t size = 0;
     for (const auto& heap : heap_list) {
         auto iter = exporter_info.find(heap);
-        if (iter != exporter_info.end()) *size += iter->second.size;
+        if (iter != exporter_info.end()) size += iter->second.size;
     }
 
-    *size = *size / 1024;
+    size /= 1024; // KiB
+
+    return size;
+}
+
+bool ReadDmabufHeapTotalExportedKb(uint64_t* size) {
+    constexpr const char DMABUF_HEAP_ROOT_PATH[] = "/dev/dma_heap";
+    static bool support_dmabuf_heaps = [DMABUF_HEAP_ROOT_PATH]() -> bool {
+        int access_ret = access(DMABUF_HEAP_ROOT_PATH, R_OK);
+        bool ret = (access_ret == 0);
+        if (!ret) {
+            LOG(ERROR) << "DMA-BUF heaps not supported. access() returned " << access_ret
+                       << ", errno: " << strerror(errno);
+        }
+        return ret;
+    }();
+
+    if (!support_dmabuf_heaps) return false;
+
+    std::unordered_set<ExporterName> heap_list = GetDmabufHeapNames(DMABUF_HEAP_ROOT_PATH);
+    if (heap_list.empty()) return false;
+
+    android::dmabufinfo::DmabufPerBufferStats stats;
+    if (!android::dmabufinfo::GetDmabufPerBufferStats(stats)) return false;
+
+    *size = AccumulateHeapTotals(heap_list, stats.exporter_info());
+
+    return true;
+}
+
+[[deprecated("Retained for binary compatibility for GRF and for libmeminfo_test")]]
+bool ReadDmabufHeapTotalExportedKb(
+        uint64_t* size, const std::string& dma_heap_root_path,
+        const std::string& dmabuf_sysfs_stats_path) {
+
+    std::unordered_set<ExporterName> heap_list = GetDmabufHeapNames(dma_heap_root_path);
+    if (heap_list.empty()) return false;
+
+    android::dmabufinfo::DmabufPerBufferStats stats;
+    if (!android::dmabufinfo::GetDmabufSysfsStats(stats, dmabuf_sysfs_stats_path)) return false;
+
+    *size = AccumulateHeapTotals(heap_list, stats.exporter_info());
 
     return true;
 }
@@ -393,7 +441,7 @@ bool ReadPerProcessGpuMem([[maybe_unused]] std::unordered_map<uint32_t, uint64_t
     out->clear();
 
     auto map_key = map.getFirstKey();
-    if (!map_key.ok()) {
+    if (!map_key.has_value()) {
         return true;
     }
 
@@ -402,7 +450,7 @@ bool ReadPerProcessGpuMem([[maybe_unused]] std::unordered_map<uint32_t, uint64_t
         uint32_t pid = key;  // BPF Key [32-bits GPU ID | 32-bits PID]
 
         auto gpu_mem = map.readValue(key);
-        if (!gpu_mem.ok()) {
+        if (!gpu_mem.has_value()) {
             LOG(ERROR) << "Invalid file format: " << kBpfGpuMemTotalMap;
             return false;
         }
@@ -415,7 +463,7 @@ bool ReadPerProcessGpuMem([[maybe_unused]] std::unordered_map<uint32_t, uint64_t
         }
 
         map_key = map.getNextKey(key);
-    } while (map_key.ok());
+    } while (map_key.has_value());
 
     return true;
 #else
@@ -442,7 +490,7 @@ bool ReadProcessGpuUsageKb([[maybe_unused]] uint32_t pid, [[maybe_unused]] uint3
 
     auto res = map.readValue(kBpfKeyGpuUsage);
 
-    if (res.ok()) {
+    if (res.has_value()) {
         gpu_mem = res.value();
     } else if (res.error().code() == ENOENT) {
         gpu_mem = 0;
@@ -514,6 +562,146 @@ bool ReadKernelCmaUsageKb(uint64_t* size, const std::string& cma_stats_sysfs_pat
     totalKernelCmaUsageKb *= getpagesize() / 1024;
     if (size) {
         *size = totalKernelCmaUsageKb;
+    }
+
+    return true;
+}
+
+std::optional<uint64_t> ParseSizeToBytes(const std::string& str) {
+    if (str.empty()) {
+        return std::nullopt;
+    }
+
+    static const std::regex sizeRegex(R"(\s*(0|[1-9][0-9]*)\s*(B|[KMG](?:i?B)?)\s*)",
+                                      std::regex::icase);
+    std::smatch match;
+
+    if (std::regex_match(str, match, sizeRegex)) {
+        uint64_t value;
+        if (android::base::ParseUint(match[1].str(), &value)) {
+            std::string unitStr = match[2].str();
+            std::transform(unitStr.begin(), unitStr.end(), unitStr.begin(), ::toupper);
+
+            if (unitStr == "GIB" || unitStr == "GI") {
+                return value * 1024 * 1024 * 1024;
+            } else if (unitStr == "GB" || unitStr == "G") {
+                return value * 1000 * 1000 * 1000;
+            } else if (unitStr == "MIB" || unitStr == "MI") {
+                return value * 1024 * 1024;
+            } else if (unitStr == "MB" || unitStr == "M") {
+                return value * 1000 * 1000;
+            } else if (unitStr == "KIB" || unitStr == "KI") {
+                return value * 1024;
+            } else if (unitStr == "KB" || unitStr == "K") {
+                return value * 1000;
+            } else if (unitStr == "B") {
+                return value;
+            }
+        }
+    }
+
+    return std::nullopt;
+}
+
+static bool getSlabCacheTotalMemUsage(const std::string& name,
+                                      const std::vector<std::string>& slabCells, int32_t* out) {
+    const int kPageSize = getpagesize();
+    const unsigned int kPagesPerSlabIdx = 5;
+    const unsigned int kNumSlabsIdx = 14;
+
+    unsigned long pagesPerSlab = strtoul(slabCells[kPagesPerSlabIdx].c_str(), nullptr, 10);
+    if (pagesPerSlab == ULONG_MAX) {
+        PLOG(ERROR) << "Failed to parse pages per slab cell for slab cache: " << name;
+        return false;
+    }
+
+    unsigned long numSlabs = strtoul(slabCells[kNumSlabsIdx].c_str(), nullptr, 10);
+    if (numSlabs == ULONG_MAX) {
+        PLOG(ERROR) << "Failed to parse number of slabs for slab cache: " << name;
+        return false;
+    }
+
+    *out = (kPageSize * pagesPerSlab * numSlabs) / 1024;
+    return true;
+}
+
+static bool validateSlabInfoVersion(std::ifstream& slabInfoFile) {
+    std::string versionLine;
+
+    if (!std::getline(slabInfoFile, versionLine)) {
+        PLOG(ERROR) << "Failed to read slabinfo header";
+        return false;
+    }
+
+    unsigned int majorVersion, minorVersion;
+    if (sscanf(versionLine.c_str(),
+               "slabinfo - version: %u.%u", &majorVersion, &minorVersion) != 2) {
+        LOG(ERROR) << "Failed to parse slabinfo header";
+        return false;
+    }
+
+    // We only support slabinfo - version 2.1 at the moment.
+    const unsigned int kSupportedMajorVersion = 2;
+    const unsigned int kSupportedMinorVersion = 1;
+    if (!((majorVersion == kSupportedMajorVersion) && (minorVersion == kSupportedMinorVersion))) {
+        LOG(ERROR) << "Current slabinfo version: " << majorVersion << "." << minorVersion
+                   << " is not supported";
+        return false;
+    }
+
+    return true;
+}
+
+bool ReadSlabInfo(std::unordered_map<std::string, SlabCacheStats>* out,
+                  const std::string& slabInfoPath) {
+    if (out == nullptr) {
+        LOG(ERROR) << "ReadSlabInfo out parameter is NULL";
+        return false;
+    }
+    out->clear();
+
+    std::string redirected_path = redirect_path(slabInfoPath);
+    std::ifstream slabInfoFile(redirected_path);
+    if (!slabInfoFile) {
+        PLOG(ERROR) << "Failed to read slabinfo file: " << redirected_path;
+        return false;
+    }
+
+    if (!validateSlabInfoVersion(slabInfoFile)) {
+        return false;
+    }
+
+    std::string line;
+    // Discard second line, since it's not useful.
+    if (!std::getline(slabInfoFile, line)) {
+        return false;
+    }
+
+    const unsigned int kSlabInfoNrCells = 16;
+    const unsigned int kSlabCacheNameIdx = 0;
+    while (std::getline(slabInfoFile, line)) {
+        std::vector<std::string> cells = ::android::base::Tokenize(line, " ");
+        if (cells.size() != kSlabInfoNrCells) {
+            LOG(ERROR) << "Number of entries per-row: " << cells.size() << " does not match "
+                       << "expected number of entries: " << kSlabInfoNrCells;
+            return false;
+        }
+
+        std::string name = cells[kSlabCacheNameIdx];
+        SlabCacheStats stats;
+        if (!getSlabCacheTotalMemUsage(name, cells, &stats.totalMemUsageKb)) {
+            return false;
+        }
+
+        const auto& iter = out->find(name);
+        if (iter == out->end()) {
+            out->insert({name, stats});
+        } else {
+            // Linux kernel commit 4c39529663b93 ("slab: Warn on duplicate cache names when
+            // DEBUG_VM=y) admits that this is a possible scenario. For now, we'll just clump
+            // slab caches with duplicate names together.
+            iter->second.totalMemUsageKb += stats.totalMemUsageKb;
+        }
     }
 
     return true;

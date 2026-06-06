@@ -1,0 +1,1112 @@
+6065394f0000-6065396d3000 r--p 00000000 fe:09 13580439                   /system/bin/surfaceflinger
+6065396d4000-606539e29000 r-xp 001e4000 fe:09 13580439                   /system/bin/surfaceflinger
+606539e2c000-606539e70000 r--p 0093c000 fe:09 13580439                   /system/bin/surfaceflinger
+606539e70000-606539e7b000 rw-p 00980000 fe:09 13580439                   /system/bin/surfaceflinger
+606539e7b000-606539e81000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1dd48dc000-7a1dd4c9c000 rw-s 103904000 00:13 1072                      /dev/dri/renderD128
+7a1dd4c9c000-7a1dd505c000 rw-s 100f00000 00:13 1072                      /dev/dri/renderD128
+7a1dd505c000-7a1dd541c000 rw-s 1034a4000 00:13 1072                      /dev/dri/renderD128
+7a1dd541c000-7a1dd57dc000 rw-s 102d24000 00:13 1072                      /dev/dri/renderD128
+7a1dd57dc000-7a1dd57e0000 ---p 00000000 00:00 0 
+7a1dd57e0000-7a1dd58dc000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:5247]
+7a1dd58dc000-7a1dd58e1000 ---p 00000000 00:00 0 
+7a1dd58e1000-7a1dd594c000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a1dd594c000-7a1dd594e000 ---p 00000000 00:00 0 
+7a1dd594e000-7a1dda11d000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a1dda11d000-7a1dda122000 ---p 00000000 00:00 0 
+7a1dda122000-7a1dda21e000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:5242]
+7a1dda21e000-7a1dda222000 ---p 00000000 00:00 0 
+7a1dda326000-7a1dda32a000 ---p 00000000 00:00 0 
+7a1dda32a000-7a1dda426000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:5239]
+7a1dda426000-7a1dda42e000 ---p 00000000 00:00 0 
+7a1dda42e000-7a1dda52a000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:5238]
+7a1dda52a000-7a1dda532000 ---p 00000000 00:00 0 
+7a1dda532000-7a1dda62e000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:5237]
+7a1dda62e000-7a1dda636000 ---p 00000000 00:00 0 
+7a1dda636000-7a1dda732000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:5236]
+7a1dda732000-7a1dda736000 ---p 00000000 00:00 0 
+7a1dda83a000-7a1dda83b000 ---p 00000000 00:00 0 
+7a1dda83b000-7a1dda93c000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a1dda93c000-7a1dda93d000 ---p 00000000 00:00 0 
+7a1dda93d000-7a1ddacfd000 rw-s 1030e4000 00:13 1072                      /dev/dri/renderD128
+7a1ddb0bd000-7a1ddb47d000 rw-s 101e00000 00:13 1072                      /dev/dri/renderD128
+7a1ddb47d000-7a1ddb481000 ---p 00000000 00:00 0 
+7a1ddb481000-7a1ddb57d000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:4590]
+7a1ddb57d000-7a1ddb585000 ---p 00000000 00:00 0 
+7a1ddb585000-7a1ddb681000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:4210]
+7a1ddb681000-7a1ddb689000 ---p 00000000 00:00 0 
+7a1ddb689000-7a1ddb785000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:873]
+7a1ddb785000-7a1ddb789000 ---p 00000000 00:00 0 
+7a1ddbf09000-7a1ddbf0d000 ---p 00000000 00:00 0 
+7a1ddbf0d000-7a1ddc009000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:812]
+7a1ddc009000-7a1ddc00d000 ---p 00000000 00:00 0 
+7a1ddc0c2000-7a1ddc0c3000 ---p 00000000 00:00 0 
+7a1ddc0c3000-7a1ddc1c4000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a1ddc1c4000-7a1ddc1c9000 ---p 00000000 00:00 0 
+7a1ddc1c9000-7a1ddc2c5000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:5367]
+7a1ddc2c5000-7a1ddc2cd000 ---p 00000000 00:00 0 
+7a1ddc2cd000-7a1ddc3c9000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:5363]
+7a1ddc3c9000-7a1ddc3d1000 ---p 00000000 00:00 0 
+7a1ddc3d1000-7a1ddc4cd000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:771]
+7a1ddc4cd000-7a1ddc4d5000 ---p 00000000 00:00 0 
+7a1ddc4d5000-7a1ddc5d1000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:768]
+7a1ddc5d1000-7a1ddc5d9000 ---p 00000000 00:00 0 
+7a1ddc5d9000-7a1ddc6d5000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:767]
+7a1ddc6d5000-7a1ddc6dd000 ---p 00000000 00:00 0 
+7a1ddc6dd000-7a1ddc7d9000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:766]
+7a1ddc7d9000-7a1ddc7e1000 ---p 00000000 00:00 0 
+7a1ddc7e1000-7a1ddc8dd000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:765]
+7a1ddc8dd000-7a1ddc8e5000 ---p 00000000 00:00 0 
+7a1ddc8e5000-7a1ddc9e1000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:764]
+7a1ddc9e1000-7a1ddc9e9000 ---p 00000000 00:00 0 
+7a1ddc9e9000-7a1ddcae5000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:763]
+7a1ddcae5000-7a1ddcaed000 ---p 00000000 00:00 0 
+7a1ddcaed000-7a1ddcbe9000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:761]
+7a1ddcbe9000-7a1ddcbed000 ---p 00000000 00:00 0 
+7a1ddcbed000-7a1ddcbee000 r--p 00000000 00:32 944                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common@1.1.so
+7a1ddcbee000-7a1ddcbf1000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddcbf1000-7a1ddcbf2000 r-xp 00004000 00:32 944                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common@1.1.so
+7a1ddcbf2000-7a1ddcbf5000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddcbf5000-7a1ddcbf6000 r--p 00008000 00:32 944                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common@1.1.so
+7a1ddcc26000-7a1ddcc27000 r--p 00000000 00:32 49021                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common@1.0.so
+7a1ddcc27000-7a1ddcc2a000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddcc2a000-7a1ddcc2b000 r-xp 00004000 00:32 49021                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common@1.0.so
+7a1ddcc2b000-7a1ddcc2e000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddcc2e000-7a1ddcc2f000 r--p 00008000 00:32 49021                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common@1.0.so
+7a1ddcc6e000-7a1ddccab000 r--p 00000000 00:32 1003                       /apex/com.google.cf.gralloc/lib64/libhidlbase.so
+7a1ddccab000-7a1ddccae000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddccae000-7a1ddcd0f000 r-xp 00040000 00:32 1003                       /apex/com.google.cf.gralloc/lib64/libhidlbase.so
+7a1ddcd0f000-7a1ddcd12000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddcd12000-7a1ddcd1d000 r--p 000a4000 00:32 1003                       /apex/com.google.cf.gralloc/lib64/libhidlbase.so
+7a1ddcd1d000-7a1ddcd1e000 ---p 00000000 00:00 0 
+7a1ddcd1e000-7a1ddcd1f000 rw-p 000b0000 00:32 1003                       /apex/com.google.cf.gralloc/lib64/libhidlbase.so
+7a1ddcd81000-7a1ddcd89000 r--p 00000000 00:32 994                        /apex/com.google.cf.gralloc/lib64/libdrm.so
+7a1ddcd89000-7a1ddcd97000 r-xp 00008000 00:32 994                        /apex/com.google.cf.gralloc/lib64/libdrm.so
+7a1ddcd97000-7a1ddcd99000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddcd99000-7a1ddcd9a000 r--p 00018000 00:32 994                        /apex/com.google.cf.gralloc/lib64/libdrm.so
+7a1ddcd9a000-7a1ddcd9d000 ---p 00000000 00:00 0 
+7a1ddcd9d000-7a1ddcd9e000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1ddcdc3000-7a1ddcdd1000 r--p 00000000 00:32 950                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.mapper@4.0.so
+7a1ddcdd1000-7a1ddcdd3000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddcdd3000-7a1ddcde7000 r-xp 00010000 00:32 950                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.mapper@4.0.so
+7a1ddcde7000-7a1ddcdea000 r--p 00024000 00:32 950                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.mapper@4.0.so
+7a1ddcdea000-7a1ddcdeb000 ---p 00000000 00:00 0 
+7a1ddcdeb000-7a1ddcdec000 rw-p 00028000 00:32 950                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.mapper@4.0.so
+7a1ddce00000-7a1ddec00000 ---p 00000000 00:00 0 
+7a1ddec53000-7a1ddec54000 r--p 00000000 00:32 947                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common@1.2.so
+7a1ddec54000-7a1ddec57000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddec57000-7a1ddec58000 r-xp 00004000 00:32 947                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common@1.2.so
+7a1ddec58000-7a1ddec5b000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddec5b000-7a1ddec5c000 r--p 00008000 00:32 947                        /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common@1.2.so
+7a1ddec93000-7a1ddec9c000 r--p 00000000 00:32 1017                       /apex/com.google.cf.gralloc/lib64/libminigbm_gralloc.so
+7a1ddec9c000-7a1ddec9f000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddec9f000-7a1ddecab000 r-xp 0000c000 00:32 1017                       /apex/com.google.cf.gralloc/lib64/libminigbm_gralloc.so
+7a1ddecab000-7a1ddecad000 r--p 00018000 00:32 1017                       /apex/com.google.cf.gralloc/lib64/libminigbm_gralloc.so
+7a1ddecad000-7a1ddecaf000 ---p 00000000 00:00 0 
+7a1ddecaf000-7a1ddecb0000 rw-p 0001c000 00:32 1017                       /apex/com.google.cf.gralloc/lib64/libminigbm_gralloc.so
+7a1ddecc0000-7a1ddeccb000 r--p 00000000 00:32 100361                     /apex/com.google.cf.gralloc/lib64/hw/mapper.minigbm.so
+7a1ddeccb000-7a1ddeccc000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddeccc000-7a1ddece2000 r-xp 0000c000 00:32 100361                     /apex/com.google.cf.gralloc/lib64/hw/mapper.minigbm.so
+7a1ddece2000-7a1ddece4000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddece4000-7a1ddece6000 r--p 00024000 00:32 100361                     /apex/com.google.cf.gralloc/lib64/hw/mapper.minigbm.so
+7a1ddece6000-7a1ddece8000 ---p 00000000 00:00 0 
+7a1ddece8000-7a1ddece9000 rw-p 00028000 00:32 100361                     /apex/com.google.cf.gralloc/lib64/hw/mapper.minigbm.so
+7a1dded07000-7a1dded14000 r--p 00000000 00:32 959                        /apex/com.google.cf.gralloc/lib64/libbase.so
+7a1dded14000-7a1dded17000 ---p 00000000 00:00 0                          [page size compat]
+7a1dded17000-7a1dded38000 r-xp 00010000 00:32 959                        /apex/com.google.cf.gralloc/lib64/libbase.so
+7a1dded38000-7a1dded3b000 ---p 00000000 00:00 0                          [page size compat]
+7a1dded3b000-7a1dded3c000 r--p 00034000 00:32 959                        /apex/com.google.cf.gralloc/lib64/libbase.so
+7a1dded3c000-7a1dded3f000 ---p 00000000 00:00 0 
+7a1dded3f000-7a1dded40000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1dded72000-7a1dded75000 r--p 00000000 00:32 49017                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common-V7-ndk.so
+7a1dded75000-7a1dded76000 ---p 00000000 00:00 0                          [page size compat]
+7a1dded76000-7a1dded79000 r-xp 00004000 00:32 49017                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common-V7-ndk.so
+7a1dded79000-7a1dded7a000 ---p 00000000 00:00 0                          [page size compat]
+7a1dded7a000-7a1dded7b000 r--p 00008000 00:32 49017                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common-V7-ndk.so
+7a1dded7b000-7a1dded7e000 ---p 00000000 00:00 0 
+7a1dded7e000-7a1dded7f000 rw-p 0000c000 00:32 49017                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.common-V7-ndk.so
+7a1dded89000-7a1dded97000 r--p 00000000 00:32 100356                     /apex/com.google.cf.gralloc/lib64/libutils.so
+7a1dded97000-7a1dded99000 ---p 00000000 00:00 0                          [page size compat]
+7a1dded99000-7a1ddedaa000 r-xp 00010000 00:32 100356                     /apex/com.google.cf.gralloc/lib64/libutils.so
+7a1ddedaa000-7a1ddedad000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddedad000-7a1ddedae000 r--p 00024000 00:32 100356                     /apex/com.google.cf.gralloc/lib64/libutils.so
+7a1ddedae000-7a1ddedb1000 ---p 00000000 00:00 0 
+7a1ddedb1000-7a1ddedb2000 rw-p 00028000 00:32 100356                     /apex/com.google.cf.gralloc/lib64/libutils.so
+7a1ddedc1000-7a1ddedc8000 r--p 00000000 00:32 999                        /apex/com.google.cf.gralloc/lib64/libgralloctypes.so
+7a1ddedc8000-7a1ddedc9000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddedc9000-7a1ddedd4000 r-xp 00008000 00:32 999                        /apex/com.google.cf.gralloc/lib64/libgralloctypes.so
+7a1ddedd4000-7a1ddedd5000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddedd5000-7a1ddedd6000 r--p 00014000 00:32 999                        /apex/com.google.cf.gralloc/lib64/libgralloctypes.so
+7a1ddedd6000-7a1ddedd9000 ---p 00000000 00:00 0 
+7a1ddedd9000-7a1ddedda000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1ddee02000-7a1ddee08000 r--p 00000000 00:32 990                        /apex/com.google.cf.gralloc/lib64/libdmabufheap.so
+7a1ddee08000-7a1ddee0a000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddee0a000-7a1ddee13000 r-xp 00008000 00:32 990                        /apex/com.google.cf.gralloc/lib64/libdmabufheap.so
+7a1ddee13000-7a1ddee16000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddee16000-7a1ddee17000 r--p 00014000 00:32 990                        /apex/com.google.cf.gralloc/lib64/libdmabufheap.so
+7a1ddee17000-7a1ddee1a000 ---p 00000000 00:00 0 
+7a1ddee1a000-7a1ddee1b000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1ddee70000-7a1ddee72000 r--p 00000000 00:32 49005                      /apex/com.google.cf.gralloc/lib64/android.hardware.common-V2-ndk.so
+7a1ddee72000-7a1ddee74000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddee74000-7a1ddee75000 r-xp 00004000 00:32 49005                      /apex/com.google.cf.gralloc/lib64/android.hardware.common-V2-ndk.so
+7a1ddee75000-7a1ddee78000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddee78000-7a1ddee79000 r--p 00008000 00:32 49005                      /apex/com.google.cf.gralloc/lib64/android.hardware.common-V2-ndk.so
+7a1ddee79000-7a1ddee7c000 ---p 00000000 00:00 0 
+7a1ddee7c000-7a1ddee7d000 rw-p 0000c000 00:32 49005                      /apex/com.google.cf.gralloc/lib64/android.hardware.common-V2-ndk.so
+7a1ddeea8000-7a1ddeead000 r--p 00000000 00:32 49009                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.allocator-V2-ndk.so
+7a1ddeead000-7a1ddeeb0000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddeeb0000-7a1ddeeb4000 r-xp 00008000 00:32 49009                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.allocator-V2-ndk.so
+7a1ddeeb4000-7a1ddeeb5000 r--p 0000c000 00:32 49009                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.allocator-V2-ndk.so
+7a1ddeeb5000-7a1ddeeb8000 ---p 00000000 00:00 0 
+7a1ddeeb8000-7a1ddeeb9000 rw-p 00010000 00:32 49009                      /apex/com.google.cf.gralloc/lib64/android.hardware.graphics.allocator-V2-ndk.so
+7a1ddeedc000-7a1ddef53000 r--p 00000000 00:32 965                        /apex/com.google.cf.gralloc/lib64/libc++.so
+7a1ddef53000-7a1ddef56000 ---p 00000000 00:00 0 
+7a1ddef56000-7a1ddefe8000 r-xp 00076000 00:32 965                        /apex/com.google.cf.gralloc/lib64/libc++.so
+7a1ddefe8000-7a1ddefeb000 ---p 00000000 00:00 0 
+7a1ddefeb000-7a1ddeff3000 r--p 00107000 00:32 965                        /apex/com.google.cf.gralloc/lib64/libc++.so
+7a1ddeff3000-7a1ddeff4000 r--p 00000000 00:00 0                          [anon:.bss]
+7a1ddeff4000-7a1ddeff6000 ---p 00000000 00:00 0 
+7a1ddeff6000-7a1ddeff7000 rw-p 0010e000 00:32 965                        /apex/com.google.cf.gralloc/lib64/libc++.so
+7a1ddeff7000-7a1ddeffe000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1ddf024000-7a1ddf028000 ---p 00000000 00:00 0 
+7a1ddf028000-7a1ddf124000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:741]
+7a1ddf124000-7a1ddf12c000 ---p 00000000 00:00 0 
+7a1ddf12c000-7a1ddf228000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:739]
+7a1ddf228000-7a1ddf230000 ---p 00000000 00:00 0 
+7a1ddf230000-7a1ddf32c000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:738]
+7a1ddf32c000-7a1ddf334000 ---p 00000000 00:00 0 
+7a1ddf334000-7a1ddf430000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:737]
+7a1ddf430000-7a1ddf438000 ---p 00000000 00:00 0 
+7a1ddf438000-7a1ddf534000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:736]
+7a1ddf534000-7a1ddf53c000 ---p 00000000 00:00 0 
+7a1ddf53c000-7a1ddf638000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:735]
+7a1ddf638000-7a1ddf63c000 ---p 00000000 00:00 0 
+7a1ddf63c000-7a1ddfc43000 r--p 00000000 00:20 1318528                    /apex/com.google.cf.vulkan/lib64/hw/vulkan.pastel.so
+7a1ddfc43000-7a1ddfc44000 ---p 00000000 00:00 0                          [page size compat]
+7a1ddfc44000-7a1de1045000 r-xp 00608000 00:20 1318528                    /apex/com.google.cf.vulkan/lib64/hw/vulkan.pastel.so
+7a1de1045000-7a1de1048000 ---p 00000000 00:00 0                          [page size compat]
+7a1de1048000-7a1de1183000 r--p 01a0c000 00:20 1318528                    /apex/com.google.cf.vulkan/lib64/hw/vulkan.pastel.so
+7a1de1183000-7a1de1184000 ---p 00000000 00:00 0 
+7a1de1184000-7a1de1185000 rw-p 01b48000 00:20 1318528                    /apex/com.google.cf.vulkan/lib64/hw/vulkan.pastel.so
+7a1de1185000-7a1de11df000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1de1200000-7a1de2400000 ---p 00000000 00:00 0 
+7a1de2456000-7a1de245f000 r--p 00000000 00:32 985                        /apex/com.google.cf.gralloc/lib64/libcutils.so
+7a1de245f000-7a1de2462000 ---p 00000000 00:00 0                          [page size compat]
+7a1de2462000-7a1de246d000 r-xp 0000c000 00:32 985                        /apex/com.google.cf.gralloc/lib64/libcutils.so
+7a1de246d000-7a1de246e000 ---p 00000000 00:00 0                          [page size compat]
+7a1de246e000-7a1de2470000 r--p 00018000 00:32 985                        /apex/com.google.cf.gralloc/lib64/libcutils.so
+7a1de2470000-7a1de2472000 ---p 00000000 00:00 0 
+7a1de2472000-7a1de2473000 rw-p 0001c000 00:32 985                        /apex/com.google.cf.gralloc/lib64/libcutils.so
+7a1de2497000-7a1de24a0000 r--p 00000000 00:20 379                        /apex/com.google.cf.vulkan/lib64/libcutils.so
+7a1de24a0000-7a1de24a3000 ---p 00000000 00:00 0                          [page size compat]
+7a1de24a3000-7a1de24ae000 r-xp 0000c000 00:20 379                        /apex/com.google.cf.vulkan/lib64/libcutils.so
+7a1de24ae000-7a1de24af000 ---p 00000000 00:00 0                          [page size compat]
+7a1de24af000-7a1de24b1000 r--p 00018000 00:20 379                        /apex/com.google.cf.vulkan/lib64/libcutils.so
+7a1de24b1000-7a1de24b3000 ---p 00000000 00:00 0 
+7a1de24b3000-7a1de24b4000 rw-p 0001c000 00:20 379                        /apex/com.google.cf.vulkan/lib64/libcutils.so
+7a1de24de000-7a1de2555000 r--p 00000000 00:20 734464                     /apex/com.google.cf.vulkan/lib64/libc++.so
+7a1de2555000-7a1de2558000 ---p 00000000 00:00 0 
+7a1de2558000-7a1de25ea000 r-xp 00076000 00:20 734464                     /apex/com.google.cf.vulkan/lib64/libc++.so
+7a1de25ea000-7a1de25ed000 ---p 00000000 00:00 0 
+7a1de25ed000-7a1de25f5000 r--p 00107000 00:20 734464                     /apex/com.google.cf.vulkan/lib64/libc++.so
+7a1de25f5000-7a1de25f6000 r--p 00000000 00:00 0                          [anon:.bss]
+7a1de25f6000-7a1de25f8000 ---p 00000000 00:00 0 
+7a1de25f8000-7a1de25f9000 rw-p 0010e000 00:20 734464                     /apex/com.google.cf.vulkan/lib64/libc++.so
+7a1de25f9000-7a1de2600000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1de260f000-7a1de2789000 r--p 00000000 fe:09 26555275                   /system/lib64/libGLESv2_angle.so
+7a1de2789000-7a1de278b000 ---p 00000000 00:00 0                          [page size compat]
+7a1de278b000-7a1de2b9b000 r-xp 0017c000 fe:09 26555275                   /system/lib64/libGLESv2_angle.so
+7a1de2b9b000-7a1de2bd0000 r--p 0058c000 fe:09 26555275                   /system/lib64/libGLESv2_angle.so
+7a1de2bd0000-7a1de2bd3000 ---p 00000000 00:00 0 
+7a1de2bd3000-7a1de2bfa000 rw-p 005c4000 fe:09 26555275                   /system/lib64/libGLESv2_angle.so
+7a1de2bfa000-7a1de2bff000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1de2c00000-7a1de4800000 ---p 00000000 00:00 0 
+7a1de4844000-7a1de4851000 r--p 00000000 00:20 685173                     /apex/com.google.cf.vulkan/lib64/libbase.so
+7a1de4851000-7a1de4854000 ---p 00000000 00:00 0                          [page size compat]
+7a1de4854000-7a1de4875000 r-xp 00010000 00:20 685173                     /apex/com.google.cf.vulkan/lib64/libbase.so
+7a1de4875000-7a1de4878000 ---p 00000000 00:00 0                          [page size compat]
+7a1de4878000-7a1de4879000 r--p 00034000 00:20 685173                     /apex/com.google.cf.vulkan/lib64/libbase.so
+7a1de4879000-7a1de487c000 ---p 00000000 00:00 0 
+7a1de487c000-7a1de487d000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1de4885000-7a1de4886000 r--p 00000000 00:20 734484                     /apex/com.google.cf.vulkan/lib64/libhardware.so
+7a1de4886000-7a1de4889000 ---p 00000000 00:00 0                          [page size compat]
+7a1de4889000-7a1de488a000 r-xp 00004000 00:20 734484                     /apex/com.google.cf.vulkan/lib64/libhardware.so
+7a1de488a000-7a1de488d000 ---p 00000000 00:00 0                          [page size compat]
+7a1de488d000-7a1de488e000 r--p 00008000 00:20 734484                     /apex/com.google.cf.vulkan/lib64/libhardware.so
+7a1de488e000-7a1de4891000 ---p 00000000 00:00 0 
+7a1de4891000-7a1de4892000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1de48d9000-7a1de48df000 r--p 00000000 fe:09 26555264                   /system/lib64/libGLESv1_CM_angle.so
+7a1de48df000-7a1de48e1000 ---p 00000000 00:00 0                          [page size compat]
+7a1de48e1000-7a1de48e3000 r-xp 00008000 fe:09 26555264                   /system/lib64/libGLESv1_CM_angle.so
+7a1de48e3000-7a1de48e5000 ---p 00000000 00:00 0                          [page size compat]
+7a1de48e5000-7a1de48e6000 r--p 0000c000 fe:09 26555264                   /system/lib64/libGLESv1_CM_angle.so
+7a1de4906000-7a1de494f000 r--p 00000000 fe:09 26555227                   /system/lib64/libEGL_angle.so
+7a1de494f000-7a1de4952000 ---p 00000000 00:00 0                          [page size compat]
+7a1de4952000-7a1de49ad000 r-xp 0004c000 fe:09 26555227                   /system/lib64/libEGL_angle.so
+7a1de49ad000-7a1de49ae000 ---p 00000000 00:00 0                          [page size compat]
+7a1de49ae000-7a1de49b4000 r--p 000a8000 fe:09 26555227                   /system/lib64/libEGL_angle.so
+7a1de49b4000-7a1de49b6000 ---p 00000000 00:00 0 
+7a1de49b6000-7a1de49b7000 rw-p 000b0000 fe:09 26555227                   /system/lib64/libEGL_angle.so
+7a1de49b7000-7a1de49b8000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a1de49f0000-7a1de49f4000 ---p 00000000 00:00 0 
+7a1de49f4000-7a1de4af0000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:693]
+7a1de4af0000-7a1de4af8000 ---p 00000000 00:00 0 
+7a1de4af8000-7a1de4bf4000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:689]
+7a1de4bf4000-7a1de4bfc000 ---p 00000000 00:00 0 
+7a1de4bfc000-7a1de4cf8000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:687]
+7a1de4cf8000-7a1de4d00000 ---p 00000000 00:00 0 
+7a1de4d00000-7a1de4dfc000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:685]
+7a1de4dfc000-7a1de4e00000 ---p 00000000 00:00 0 
+7a1de4e00000-7a1de4e0b000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1de4e0b000-7a1de4e4b000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1de4e4b000-7a1df4e02000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1df4e02000-7a1df4ec2000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1df4ec2000-7a1e04e01000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e04e01000-7a1e04e41000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e04e41000-7a1e14e09000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e14e09000-7a1e14e49000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e14e49000-7a1e24e03000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e24e03000-7a1e24e43000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e24e43000-7a1e34e03000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e34e03000-7a1e34e83000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e34e83000-7a1e44e09000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e44e09000-7a1e44e49000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e44e49000-7a1e54e04000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e54e04000-7a1e54e44000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e54e44000-7a1e64e0d000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e64e0d000-7a1e64e8d000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e64e8d000-7a1e74e05000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e74e05000-7a1e74e45000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e74e45000-7a1e84e0a000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e84e0a000-7a1e84e4a000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e84e4a000-7a1e94e09000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1e94e09000-7a1e94e89000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1e94e89000-7a1ea4e0a000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1ea4e0a000-7a1ea4e4a000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1ea4e4a000-7a1eb4e0c000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1eb4e0c000-7a1eb4e8c000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1eb4e8c000-7a1ec4e03000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1ec4e03000-7a1ec4e83000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1ec4e83000-7a1ed4e09000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1ed4e09000-7a1ed4e89000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1ed4e89000-7a1ee4e08000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1ee4e08000-7a1ee4e88000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1ee4e88000-7a1ef4e10000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1ef4e10000-7a1ef4f10000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1ef4f10000-7a1f04e04000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f04e04000-7a1f04fc4000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f04fc4000-7a1f14e0a000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f14e0a000-7a1f14e4a000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f14e4a000-7a1f24e0b000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f24e0b000-7a1f24ecb000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f24ecb000-7a1f34e02000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f34e02000-7a1f34e82000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f34e82000-7a1f44e09000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f44e09000-7a1f44e49000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f44e49000-7a1f54e0d000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f54e0d000-7a1f54e4d000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f54e4d000-7a1f64e08000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f64e08000-7a1f64e88000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f64e88000-7a1f74e0e000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f74e0e000-7a1f74e4e000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f74e4e000-7a1f84e06000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f84e06000-7a1f84e46000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f84e46000-7a1f94e0b000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1f94e0b000-7a1f94e8b000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1f94e8b000-7a1fa4e0a000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1fa4e0a000-7a1fa4e4a000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1fa4e4a000-7a1fb4e0d000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1fb4e0d000-7a1fb4e4d000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1fb4e4d000-7a1fc4e10000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1fc4e10000-7a1fc4e50000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1fc4e50000-7a1fd4e10000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1fd4e10000-7a1fd4ed0000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1fd4ed0000-7a1fe4e03000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1fe4e03000-7a1fe4e43000 rw-p 00000000 00:00 0                          [anon:scudo:primary]
+7a1fe4e43000-7a1ff4e00000 ---p 00000000 00:00 0                          [anon:scudo:primary_reserve]
+7a1ff4e00000-7a2025129000 ---p 00000000 00:00 0                          [anon:cfi shadow]
+7a2025129000-7a202512a000 r--p 00000000 00:00 0                          [anon:cfi shadow]
+7a202512a000-7a2031eee000 ---p 00000000 00:00 0                          [anon:cfi shadow]
+7a2031eee000-7a2031eef000 r--p 00000000 00:00 0                          [anon:cfi shadow]
+7a2031eef000-7a2031ef0000 r--p 00000000 00:00 0                          [anon:cfi shadow]
+7a2031ef0000-7a2031f03000 ---p 00000000 00:00 0                          [anon:cfi shadow]
+7a2031f03000-7a2031f04000 r--p 00000000 00:00 0                          [anon:cfi shadow]
+7a2031f04000-7a2031f05000 r--p 00000000 00:00 0                          [anon:cfi shadow]
+7a2031f05000-7a2074e00000 ---p 00000000 00:00 0                          [anon:cfi shadow]
+7a2074e1e000-7a2074f1c000 r--p 00000000 00:78 4                          /dev/binderfs/binder
+7a2074f1c000-7a2074f21000 r--p 00000000 fe:09 26555758                   /system/lib64/libSurfaceFlingerProp.so
+7a2074f21000-7a2074f24000 ---p 00000000 00:00 0                          [page size compat]
+7a2074f24000-7a2074f26000 r-xp 00008000 fe:09 26555758                   /system/lib64/libSurfaceFlingerProp.so
+7a2074f26000-7a2074f28000 ---p 00000000 00:00 0                          [page size compat]
+7a2074f28000-7a2074f29000 r--p 0000c000 fe:09 26555758                   /system/lib64/libSurfaceFlingerProp.so
+7a2074f55000-7a2074f63000 r--p 00000000 fe:09 26554011                   /system/lib64/android.hardware.graphics.mapper@4.0.so
+7a2074f63000-7a2074f65000 ---p 00000000 00:00 0                          [page size compat]
+7a2074f65000-7a2074f79000 r-xp 00010000 fe:09 26554011                   /system/lib64/android.hardware.graphics.mapper@4.0.so
+7a2074f79000-7a2074f7c000 r--p 00024000 fe:09 26554011                   /system/lib64/android.hardware.graphics.mapper@4.0.so
+7a2074f7c000-7a2074f7d000 ---p 00000000 00:00 0 
+7a2074f7d000-7a2074f7e000 rw-p 00028000 fe:09 26554011                   /system/lib64/android.hardware.graphics.mapper@4.0.so
+7a2074f9f000-7a2074fba000 r--p 00000000 fe:09 26558613                   /system/lib64/libprocessgroup.so
+7a2074fba000-7a2074fbb000 ---p 00000000 00:00 0                          [page size compat]
+7a2074fbb000-7a2074ff7000 r-xp 0001c000 fe:09 26558613                   /system/lib64/libprocessgroup.so
+7a2074ff7000-7a2074ff9000 r--p 00058000 fe:09 26558613                   /system/lib64/libprocessgroup.so
+7a2074ff9000-7a2074ffb000 ---p 00000000 00:00 0 
+7a2074ffb000-7a2074ffc000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a207502d000-7a207502e000 r--p 00000000 fe:09 26560029                   /system/lib64/libvndksupport.so
+7a207502e000-7a2075031000 ---p 00000000 00:00 0                          [page size compat]
+7a2075031000-7a2075032000 r-xp 00004000 fe:09 26560029                   /system/lib64/libvndksupport.so
+7a2075032000-7a2075035000 ---p 00000000 00:00 0                          [page size compat]
+7a2075035000-7a2075036000 r--p 00008000 fe:09 26560029                   /system/lib64/libvndksupport.so
+7a2075036000-7a2075039000 ---p 00000000 00:00 0 
+7a2075039000-7a207503a000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2075053000-7a2075055000 r--p 00000000 fe:09 26559438                   /system/lib64/libstatsbootstrap.so
+7a2075055000-7a2075057000 ---p 00000000 00:00 0                          [page size compat]
+7a2075057000-7a2075058000 r-xp 00004000 fe:09 26559438                   /system/lib64/libstatsbootstrap.so
+7a2075058000-7a207505b000 ---p 00000000 00:00 0                          [page size compat]
+7a207505b000-7a207505c000 r--p 00008000 fe:09 26559438                   /system/lib64/libstatsbootstrap.so
+7a207505c000-7a207505f000 ---p 00000000 00:00 0 
+7a207505f000-7a2075060000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2075097000-7a20750a2000 r--p 00000000 fe:09 26554006                   /system/lib64/android.hardware.graphics.mapper@3.0.so
+7a20750a2000-7a20750a3000 ---p 00000000 00:00 0                          [page size compat]
+7a20750a3000-7a20750b1000 r-xp 0000c000 fe:09 26554006                   /system/lib64/android.hardware.graphics.mapper@3.0.so
+7a20750b1000-7a20750b3000 ---p 00000000 00:00 0                          [page size compat]
+7a20750b3000-7a20750b5000 r--p 0001c000 fe:09 26554006                   /system/lib64/android.hardware.graphics.mapper@3.0.so
+7a20750b5000-7a20750b7000 ---p 00000000 00:00 0 
+7a20750b7000-7a20750b8000 rw-p 00020000 fe:09 26554006                   /system/lib64/android.hardware.graphics.mapper@3.0.so
+7a20750c5000-7a207513c000 r--p 00000000 fe:09 26556239                   /system/lib64/libc++.so
+7a207513c000-7a207513f000 ---p 00000000 00:00 0 
+7a207513f000-7a20751d1000 r-xp 00076000 fe:09 26556239                   /system/lib64/libc++.so
+7a20751d1000-7a20751d4000 ---p 00000000 00:00 0 
+7a20751d4000-7a20751dc000 r--p 00107000 fe:09 26556239                   /system/lib64/libc++.so
+7a20751dc000-7a20751dd000 r--p 00000000 00:00 0                          [anon:.bss]
+7a20751dd000-7a20751df000 ---p 00000000 00:00 0 
+7a20751df000-7a20751e0000 rw-p 0010e000 fe:09 26556239                   /system/lib64/libc++.so
+7a20751e0000-7a20751e7000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2075205000-7a207527e000 r--p 00000000 fe:09 26556718                   /system/lib64/libcrypto.so
+7a207527e000-7a2075281000 ---p 00000000 00:00 0                          [page size compat]
+7a2075281000-7a20753d7000 r-xp 0007c000 fe:09 26556718                   /system/lib64/libcrypto.so
+7a20753d7000-7a20753d9000 ---p 00000000 00:00 0                          [page size compat]
+7a20753d9000-7a20753e9000 r--p 001d4000 fe:09 26556718                   /system/lib64/libcrypto.so
+7a20753e9000-7a20753ea000 rw-p 001e4000 fe:09 26556718                   /system/lib64/libcrypto.so
+7a20753ea000-7a20753f2000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2075400000-7a2078400000 ---p 00000000 00:00 0 
+7a2078405000-7a2078406000 ---p 00000000 00:00 0 
+7a2078406000-7a2078457000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2078457000-7a2078458000 ---p 00000000 00:00 0 
+7a2078458000-7a2078461000 r--p 00000000 fe:09 26553906                   /system/lib64/android.hardware.graphics.allocator@3.0.so
+7a2078461000-7a2078464000 ---p 00000000 00:00 0                          [page size compat]
+7a2078464000-7a207846e000 r-xp 0000c000 fe:09 26553906                   /system/lib64/android.hardware.graphics.allocator@3.0.so
+7a207846e000-7a2078470000 ---p 00000000 00:00 0                          [page size compat]
+7a2078470000-7a2078472000 r--p 00018000 fe:09 26553906                   /system/lib64/android.hardware.graphics.allocator@3.0.so
+7a2078472000-7a2078474000 ---p 00000000 00:00 0 
+7a2078474000-7a2078475000 rw-p 0001c000 fe:09 26553906                   /system/lib64/android.hardware.graphics.allocator@3.0.so
+7a2078485000-7a207848f000 r--p 00000000 fe:09 26556092                   /system/lib64/libaconfig_storage_read_api_cc.so
+7a207848f000-7a2078491000 ---p 00000000 00:00 0                          [page size compat]
+7a2078491000-7a20784ac000 r-xp 0000c000 fe:09 26556092                   /system/lib64/libaconfig_storage_read_api_cc.so
+7a20784ac000-7a20784ad000 ---p 00000000 00:00 0                          [page size compat]
+7a20784ad000-7a20784b0000 r--p 00028000 fe:09 26556092                   /system/lib64/libaconfig_storage_read_api_cc.so
+7a20784b0000-7a20784b1000 ---p 00000000 00:00 0 
+7a20784b1000-7a20784b2000 rw-p 0002c000 fe:09 26556092                   /system/lib64/libaconfig_storage_read_api_cc.so
+7a20784e2000-7a20784ec000 r--p 00000000 fe:09 26559625                   /system/lib64/libziparchive.so
+7a20784ec000-7a20784ee000 ---p 00000000 00:00 0                          [page size compat]
+7a20784ee000-7a20784fa000 r-xp 0000c000 fe:09 26559625                   /system/lib64/libziparchive.so
+7a20784fa000-7a20784fb000 r--p 00018000 fe:09 26559625                   /system/lib64/libziparchive.so
+7a20784fb000-7a20784fe000 ---p 00000000 00:00 0 
+7a20784fe000-7a20784ff000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2078500000-7a2078516000 r--p 00000000 fe:09 26560038                   /system/lib64/libvulkan.so
+7a2078516000-7a2078518000 ---p 00000000 00:00 0                          [page size compat]
+7a2078518000-7a207853c000 r-xp 00018000 fe:09 26560038                   /system/lib64/libvulkan.so
+7a207853c000-7a207853f000 r--p 0003c000 fe:09 26560038                   /system/lib64/libvulkan.so
+7a207853f000-7a2078540000 ---p 00000000 00:00 0 
+7a2078540000-7a2078541000 rw-p 00040000 fe:09 26560038                   /system/lib64/libvulkan.so
+7a2078544000-7a2078545000 ---p 00000000 00:00 0 
+7a2078545000-7a2078596000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2078596000-7a2078597000 ---p 00000000 00:00 0 
+7a2078597000-7a20785b0000 r--p 00000000 fe:09 26553958                   /system/lib64/android.hardware.graphics.composer@2.1.so
+7a20785b0000-7a20785b3000 ---p 00000000 00:00 0                          [page size compat]
+7a20785b3000-7a20785e2000 r-xp 0001c000 fe:09 26553958                   /system/lib64/android.hardware.graphics.composer@2.1.so
+7a20785e2000-7a20785e3000 ---p 00000000 00:00 0                          [page size compat]
+7a20785e3000-7a20785e8000 r--p 0004c000 fe:09 26553958                   /system/lib64/android.hardware.graphics.composer@2.1.so
+7a20785e8000-7a20785eb000 ---p 00000000 00:00 0 
+7a20785eb000-7a20785ec000 rw-p 00054000 fe:09 26553958                   /system/lib64/android.hardware.graphics.composer@2.1.so
+7a207862c000-7a207862d000 r--p 00000000 fe:09 26553942                   /system/lib64/android.hardware.graphics.common@1.1.so
+7a207862d000-7a2078630000 ---p 00000000 00:00 0                          [page size compat]
+7a2078630000-7a2078631000 r-xp 00004000 fe:09 26553942                   /system/lib64/android.hardware.graphics.common@1.1.so
+7a2078631000-7a2078634000 ---p 00000000 00:00 0                          [page size compat]
+7a2078634000-7a2078635000 r--p 00008000 fe:09 26553942                   /system/lib64/android.hardware.graphics.common@1.1.so
+7a2078673000-7a2078674000 r--p 00000000 fe:09 26558133                   /system/lib64/libnativebridge_lazy.so
+7a2078674000-7a2078677000 ---p 00000000 00:00 0                          [page size compat]
+7a2078677000-7a2078678000 r-xp 00004000 fe:09 26558133                   /system/lib64/libnativebridge_lazy.so
+7a2078678000-7a207867b000 ---p 00000000 00:00 0                          [page size compat]
+7a207867b000-7a207867c000 r--p 00008000 fe:09 26558133                   /system/lib64/libnativebridge_lazy.so
+7a207867c000-7a207867f000 ---p 00000000 00:00 0 
+7a207867f000-7a2078680000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a20786a2000-7a20786ed000 r--p 00000000 fe:09 26555776                   /system/lib64/libbinder.so
+7a20786ed000-7a20786ee000 ---p 00000000 00:00 0                          [page size compat]
+7a20786ee000-7a207877a000 r-xp 0004c000 fe:09 26555776                   /system/lib64/libbinder.so
+7a207877a000-7a207878b000 r--p 000d8000 fe:09 26555776                   /system/lib64/libbinder.so
+7a207878b000-7a207878e000 ---p 00000000 00:00 0 
+7a207878e000-7a207878f000 rw-p 000ec000 fe:09 26555776                   /system/lib64/libbinder.so
+7a2078793000-7a2078794000 ---p 00000000 00:00 0 
+7a2078794000-7a20787ff000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a20787ff000-7a2078800000 ---p 00000000 00:00 0 
+7a2078800000-7a207c000000 ---p 00000000 00:00 0 
+7a207c009000-7a207c069000 rw-p 00000000 00:00 0                          [anon:linker_alloc]
+7a207c069000-7a207c0db000 r--p 00000000 fe:09 26558720                   /system/lib64/libprotobuf-cpp-lite-6.33.5.so
+7a207c0db000-7a207c0dd000 ---p 00000000 00:00 0                          [page size compat]
+7a207c0dd000-7a207c1c2000 r-xp 00074000 fe:09 26558720                   /system/lib64/libprotobuf-cpp-lite-6.33.5.so
+7a207c1c2000-7a207c1c5000 ---p 00000000 00:00 0                          [page size compat]
+7a207c1c5000-7a207c1cd000 r--p 0015c000 fe:09 26558720                   /system/lib64/libprotobuf-cpp-lite-6.33.5.so
+7a207c1cd000-7a207c1ce000 rw-p 00164000 fe:09 26558720                   /system/lib64/libprotobuf-cpp-lite-6.33.5.so
+7a207c1ce000-7a207c1e8000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a207c200000-7a207ea00000 ---p 00000000 00:00 0 
+7a207ea52000-7a207ea6f000 r--p 00000000 fe:09 26553975                   /system/lib64/android.hardware.graphics.composer@2.3.so
+7a207ea6f000-7a207ea72000 ---p 00000000 00:00 0                          [page size compat]
+7a207ea72000-7a207ea9d000 r-xp 00020000 fe:09 26553975                   /system/lib64/android.hardware.graphics.composer@2.3.so
+7a207ea9d000-7a207ea9e000 ---p 00000000 00:00 0                          [page size compat]
+7a207ea9e000-7a207eaa3000 r--p 0004c000 fe:09 26553975                   /system/lib64/android.hardware.graphics.composer@2.3.so
+7a207eaa3000-7a207eaa6000 ---p 00000000 00:00 0 
+7a207eaa6000-7a207eaa7000 rw-p 00054000 fe:09 26553975                   /system/lib64/android.hardware.graphics.composer@2.3.so
+7a207eac5000-7a207eaec000 r--p 00000000 fe:09 26558540                   /system/lib64/libperfetto_c.so
+7a207eaec000-7a207eaed000 ---p 00000000 00:00 0                          [page size compat]
+7a207eaed000-7a207ebaf000 r-xp 00028000 fe:09 26558540                   /system/lib64/libperfetto_c.so
+7a207ebaf000-7a207ebb1000 ---p 00000000 00:00 0                          [page size compat]
+7a207ebb1000-7a207ebb7000 r--p 000ec000 fe:09 26558540                   /system/lib64/libperfetto_c.so
+7a207ebb7000-7a207ebb9000 ---p 00000000 00:00 0 
+7a207ebb9000-7a207ebba000 rw-p 000f4000 fe:09 26558540                   /system/lib64/libperfetto_c.so
+7a207ebba000-7a207ebbb000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a207ebf5000-7a207ebf6000 r--p 00000000 00:54 170325                     /apex/com.android.runtime/lib64/bionic/libdl_android.so
+7a207ebf6000-7a207ebf9000 ---p 00000000 00:00 0                          [page size compat]
+7a207ebf9000-7a207ebfa000 r-xp 00004000 00:54 170325                     /apex/com.android.runtime/lib64/bionic/libdl_android.so
+7a207ebfa000-7a207ebfd000 ---p 00000000 00:00 0                          [page size compat]
+7a207ebfd000-7a207ebfe000 r--p 00008000 00:54 170325                     /apex/com.android.runtime/lib64/bionic/libdl_android.so
+7a207ec20000-7a207ec21000 r--p 00000000 fe:09 26556973                   /system/lib64/libhardware.so
+7a207ec21000-7a207ec24000 ---p 00000000 00:00 0                          [page size compat]
+7a207ec24000-7a207ec25000 r-xp 00004000 fe:09 26556973                   /system/lib64/libhardware.so
+7a207ec25000-7a207ec28000 ---p 00000000 00:00 0                          [page size compat]
+7a207ec28000-7a207ec29000 r--p 00008000 fe:09 26556973                   /system/lib64/libhardware.so
+7a207ec44000-7a207ec46000 r--p 00000000 fe:09 26554589                   /system/lib64/android.hidl.token@1.0-utils.so
+7a207ec46000-7a207ec48000 ---p 00000000 00:00 0                          [page size compat]
+7a207ec48000-7a207ec49000 r-xp 00004000 fe:09 26554589                   /system/lib64/android.hidl.token@1.0-utils.so
+7a207ec49000-7a207ec4c000 ---p 00000000 00:00 0                          [page size compat]
+7a207ec4c000-7a207ec4d000 r--p 00008000 fe:09 26554589                   /system/lib64/android.hidl.token@1.0-utils.so
+7a207ec4d000-7a207ec50000 ---p 00000000 00:00 0 
+7a207ec50000-7a207ec51000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a207ec80000-7a207ec8d000 r--p 00000000 fe:09 26555070                   /system/lib64/libbase.so
+7a207ec8d000-7a207ec90000 ---p 00000000 00:00 0                          [page size compat]
+7a207ec90000-7a207ecb1000 r-xp 00010000 fe:09 26555070                   /system/lib64/libbase.so
+7a207ecb1000-7a207ecb4000 ---p 00000000 00:00 0                          [page size compat]
+7a207ecb4000-7a207ecb5000 r--p 00034000 fe:09 26555070                   /system/lib64/libbase.so
+7a207ecb5000-7a207ecb8000 ---p 00000000 00:00 0 
+7a207ecb8000-7a207ecb9000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a207eccc000-7a207ecd7000 r--p 00000000 fe:09 26554428                   /system/lib64/android.hardware.power@1.3.so
+7a207ecd7000-7a207ecd8000 ---p 00000000 00:00 0                          [page size compat]
+7a207ecd8000-7a207ece4000 r-xp 0000c000 fe:09 26554428                   /system/lib64/android.hardware.power@1.3.so
+7a207ece4000-7a207ece7000 r--p 00018000 fe:09 26554428                   /system/lib64/android.hardware.power@1.3.so
+7a207ece7000-7a207ece8000 ---p 00000000 00:00 0 
+7a207ece8000-7a207ece9000 rw-p 0001c000 fe:09 26554428                   /system/lib64/android.hardware.power@1.3.so
+7a207ed11000-7a207ed13000 r--p 00000000 fe:09 26559872                   /system/lib64/server_configurable_flags.so
+7a207ed13000-7a207ed15000 ---p 00000000 00:00 0                          [page size compat]
+7a207ed15000-7a207ed17000 r-xp 00004000 fe:09 26559872                   /system/lib64/server_configurable_flags.so
+7a207ed17000-7a207ed19000 ---p 00000000 00:00 0                          [page size compat]
+7a207ed19000-7a207ed1a000 r--p 00008000 fe:09 26559872                   /system/lib64/server_configurable_flags.so
+7a207ed48000-7a207ed49000 r--p 00000000 fe:09 26556815                   /system/lib64/libegl_flags.so
+7a207ed49000-7a207ed4c000 ---p 00000000 00:00 0                          [page size compat]
+7a207ed4c000-7a207ed4d000 r-xp 00004000 fe:09 26556815                   /system/lib64/libegl_flags.so
+7a207ed4d000-7a207ed50000 ---p 00000000 00:00 0                          [page size compat]
+7a207ed50000-7a207ed51000 r--p 00008000 fe:09 26556815                   /system/lib64/libegl_flags.so
+7a207ed51000-7a207ed54000 ---p 00000000 00:00 0 
+7a207ed54000-7a207ed55000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a207ed9d000-7a207ed9f000 r--p 00000000 fe:09 26556573                   /system/lib64/libfmq.so
+7a207ed9f000-7a207eda1000 ---p 00000000 00:00 0                          [page size compat]
+7a207eda1000-7a207eda2000 r-xp 00004000 fe:09 26556573                   /system/lib64/libfmq.so
+7a207eda2000-7a207eda5000 ---p 00000000 00:00 0                          [page size compat]
+7a207eda5000-7a207eda6000 r--p 00008000 fe:09 26556573                   /system/lib64/libfmq.so
+7a207edd4000-7a207eddd000 r--p 00000000 fe:09 26554594                   /system/lib64/android.hidl.token@1.0.so
+7a207eddd000-7a207ede0000 ---p 00000000 00:00 0                          [page size compat]
+7a207ede0000-7a207edeb000 r-xp 0000c000 fe:09 26554594                   /system/lib64/android.hidl.token@1.0.so
+7a207edeb000-7a207edec000 ---p 00000000 00:00 0                          [page size compat]
+7a207edec000-7a207edee000 r--p 00018000 fe:09 26554594                   /system/lib64/android.hidl.token@1.0.so
+7a207edee000-7a207edf0000 ---p 00000000 00:00 0 
+7a207edf0000-7a207edf1000 rw-p 0001c000 fe:09 26554594                   /system/lib64/android.hidl.token@1.0.so
+7a207ee20000-7a207ee21000 r--p 00000000 fe:09 26559492                   /system/lib64/libstatslog_surfaceflinger_bootstrap.so
+7a207ee21000-7a207ee24000 ---p 00000000 00:00 0                          [page size compat]
+7a207ee24000-7a207ee25000 r-xp 00004000 fe:09 26559492                   /system/lib64/libstatslog_surfaceflinger_bootstrap.so
+7a207ee25000-7a207ee28000 ---p 00000000 00:00 0                          [page size compat]
+7a207ee28000-7a207ee29000 r--p 00008000 fe:09 26559492                   /system/lib64/libstatslog_surfaceflinger_bootstrap.so
+7a207ee2f000-7a207ee5f000 rw-s 100ba0000 00:13 1072                      /dev/dri/renderD128
+7a207ee5f000-7a207ee60000 r--p 00000000 00:54 170321                     /apex/com.android.runtime/lib64/bionic/libdl.so
+7a207ee60000-7a207ee63000 ---p 00000000 00:00 0                          [page size compat]
+7a207ee63000-7a207ee64000 r-xp 00004000 00:54 170321                     /apex/com.android.runtime/lib64/bionic/libdl.so
+7a207ee64000-7a207ee67000 ---p 00000000 00:00 0                          [page size compat]
+7a207ee67000-7a207ee68000 r--p 00008000 00:54 170321                     /apex/com.android.runtime/lib64/bionic/libdl.so
+7a207ee68000-7a207ee6b000 ---p 00000000 00:00 0 
+7a207ee6b000-7a207ee6c000 r--p 00000000 00:00 0                          [anon:.bss]
+7a207ee6c000-7a207ee6f000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a207ee82000-7a207ee8f000 r--p 00000000 fe:09 26554284                   /system/lib64/libapexsupport.so
+7a207ee8f000-7a207ee92000 ---p 00000000 00:00 0                          [page size compat]
+7a207ee92000-7a207eea8000 r-xp 00010000 fe:09 26554284                   /system/lib64/libapexsupport.so
+7a207eea8000-7a207eeaa000 ---p 00000000 00:00 0                          [page size compat]
+7a207eeaa000-7a207eeac000 r--p 00028000 fe:09 26554284                   /system/lib64/libapexsupport.so
+7a207eeac000-7a207eeae000 ---p 00000000 00:00 0 
+7a207eeae000-7a207eeaf000 rw-p 0002c000 fe:09 26554284                   /system/lib64/libapexsupport.so
+7a207eed2000-7a207eed4000 r--p 00000000 fe:09 26553812                   /system/lib64/android.hardware.common-V2-ndk.so
+7a207eed4000-7a207eed6000 ---p 00000000 00:00 0                          [page size compat]
+7a207eed6000-7a207eed7000 r-xp 00004000 fe:09 26553812                   /system/lib64/android.hardware.common-V2-ndk.so
+7a207eed7000-7a207eeda000 ---p 00000000 00:00 0                          [page size compat]
+7a207eeda000-7a207eedb000 r--p 00008000 fe:09 26553812                   /system/lib64/android.hardware.common-V2-ndk.so
+7a207eedb000-7a207eede000 ---p 00000000 00:00 0 
+7a207eede000-7a207eedf000 rw-p 0000c000 fe:09 26553812                   /system/lib64/android.hardware.common-V2-ndk.so
+7a207ef02000-7a207ef1b000 r--p 00000000 fe:09 26553950                   /system/lib64/android.hardware.graphics.composer3-V5-ndk.so
+7a207ef1b000-7a207ef1e000 ---p 00000000 00:00 0                          [page size compat]
+7a207ef1e000-7a207ef38000 r-xp 0001c000 fe:09 26553950                   /system/lib64/android.hardware.graphics.composer3-V5-ndk.so
+7a207ef38000-7a207ef3a000 ---p 00000000 00:00 0                          [page size compat]
+7a207ef3a000-7a207ef3c000 r--p 00038000 fe:09 26553950                   /system/lib64/android.hardware.graphics.composer3-V5-ndk.so
+7a207ef3c000-7a207ef3e000 ---p 00000000 00:00 0 
+7a207ef3e000-7a207ef3f000 rw-p 0003c000 fe:09 26553950                   /system/lib64/android.hardware.graphics.composer3-V5-ndk.so
+7a207ef5d000-7a207ef86000 r--p 00000000 fe:09 26559769                   /system/lib64/libui.so
+7a207ef86000-7a207ef89000 ---p 00000000 00:00 0                          [page size compat]
+7a207ef89000-7a207efc3000 r-xp 0002c000 fe:09 26559769                   /system/lib64/libui.so
+7a207efc3000-7a207efc5000 ---p 00000000 00:00 0                          [page size compat]
+7a207efc5000-7a207efc8000 r--p 00068000 fe:09 26559769                   /system/lib64/libui.so
+7a207efc8000-7a207efc9000 ---p 00000000 00:00 0 
+7a207efc9000-7a207efcb000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a207efd0000-7a207f000000 rw-s 100b70000 00:13 1072                      /dev/dri/renderD128
+7a207f000000-7a2081a00000 ---p 00000000 00:00 0 
+7a2081a00000-7a2081a01000 ---p 00000000 00:00 0 
+7a2081a01000-7a2081a52000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2081a52000-7a2081a53000 ---p 00000000 00:00 0 
+7a2081a53000-7a2081a65000 r--p 00000000 fe:09 26555269                   /system/lib64/libGLESv2.so
+7a2081a65000-7a2081a67000 ---p 00000000 00:00 0                          [page size compat]
+7a2081a67000-7a2081a6e000 r-xp 00014000 fe:09 26555269                   /system/lib64/libGLESv2.so
+7a2081a6e000-7a2081a6f000 ---p 00000000 00:00 0                          [page size compat]
+7a2081a6f000-7a2081a70000 r--p 0001c000 fe:09 26555269                   /system/lib64/libGLESv2.so
+7a2081a95000-7a2081a9c000 r--p 00000000 fe:09 26556657                   /system/lib64/libgralloctypes.so
+7a2081a9c000-7a2081a9d000 ---p 00000000 00:00 0                          [page size compat]
+7a2081a9d000-7a2081aa8000 r-xp 00008000 fe:09 26556657                   /system/lib64/libgralloctypes.so
+7a2081aa8000-7a2081aa9000 ---p 00000000 00:00 0                          [page size compat]
+7a2081aa9000-7a2081aaa000 r--p 00014000 fe:09 26556657                   /system/lib64/libgralloctypes.so
+7a2081aaa000-7a2081aad000 ---p 00000000 00:00 0 
+7a2081aad000-7a2081aae000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2081ac3000-7a2081acd000 r--p 00000000 fe:09 26554422                   /system/lib64/android.hardware.power@1.2.so
+7a2081acd000-7a2081acf000 ---p 00000000 00:00 0                          [page size compat]
+7a2081acf000-7a2081ada000 r-xp 0000c000 fe:09 26554422                   /system/lib64/android.hardware.power@1.2.so
+7a2081ada000-7a2081adb000 ---p 00000000 00:00 0                          [page size compat]
+7a2081adb000-7a2081add000 r--p 00018000 fe:09 26554422                   /system/lib64/android.hardware.power@1.2.so
+7a2081add000-7a2081adf000 ---p 00000000 00:00 0 
+7a2081adf000-7a2081ae0000 rw-p 0001c000 fe:09 26554422                   /system/lib64/android.hardware.power@1.2.so
+7a2081af4000-7a2081b24000 rw-s 100b40000 00:13 1072                      /dev/dri/renderD128
+7a2081b24000-7a2081b38000 r--p 00000000 fe:09 26555219                   /system/lib64/libEGL.so
+7a2081b38000-7a2081b59000 r-xp 00014000 fe:09 26555219                   /system/lib64/libEGL.so
+7a2081b59000-7a2081b5c000 ---p 00000000 00:00 0                          [page size compat]
+7a2081b5c000-7a2081b61000 r--p 00038000 fe:09 26555219                   /system/lib64/libEGL.so
+7a2081b61000-7a2081b64000 ---p 00000000 00:00 0 
+7a2081b64000-7a2081b65000 rw-p 00040000 fe:09 26555219                   /system/lib64/libEGL.so
+7a2081b65000-7a2081b6d000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2081b96000-7a2081ba0000 r--p 00000000 fe:09 26554416                   /system/lib64/android.hardware.power@1.1.so
+7a2081ba0000-7a2081ba2000 ---p 00000000 00:00 0                          [page size compat]
+7a2081ba2000-7a2081bad000 r-xp 0000c000 fe:09 26554416                   /system/lib64/android.hardware.power@1.1.so
+7a2081bad000-7a2081bae000 ---p 00000000 00:00 0                          [page size compat]
+7a2081bae000-7a2081bb0000 r--p 00018000 fe:09 26554416                   /system/lib64/android.hardware.power@1.1.so
+7a2081bb0000-7a2081bb2000 ---p 00000000 00:00 0 
+7a2081bb2000-7a2081bb3000 rw-p 0001c000 fe:09 26554416                   /system/lib64/android.hardware.power@1.1.so
+7a2081bc2000-7a2081bc3000 r--p 00000000 fe:09 26553821                   /system/lib64/android.hardware.common.fmq-V1-ndk.so
+7a2081bc3000-7a2081bc6000 ---p 00000000 00:00 0                          [page size compat]
+7a2081bc6000-7a2081bc7000 r-xp 00004000 fe:09 26553821                   /system/lib64/android.hardware.common.fmq-V1-ndk.so
+7a2081bc7000-7a2081bca000 ---p 00000000 00:00 0                          [page size compat]
+7a2081bca000-7a2081bcb000 r--p 00008000 fe:09 26553821                   /system/lib64/android.hardware.common.fmq-V1-ndk.so
+7a2081bcb000-7a2081bce000 ---p 00000000 00:00 0 
+7a2081bce000-7a2081bcf000 rw-p 0000c000 fe:09 26553821                   /system/lib64/android.hardware.common.fmq-V1-ndk.so
+7a2081bd4000-7a2081bd5000 ---p 00000000 00:00 0 
+7a2081bd5000-7a2081c18000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2081c18000-7a2081c19000 ---p 00000000 00:00 0 
+7a2081c19000-7a2081c30000 r--p 00000000 fe:09 26553967                   /system/lib64/android.hardware.graphics.composer@2.2.so
+7a2081c30000-7a2081c31000 ---p 00000000 00:00 0                          [page size compat]
+7a2081c31000-7a2081c53000 r-xp 00018000 fe:09 26553967                   /system/lib64/android.hardware.graphics.composer@2.2.so
+7a2081c53000-7a2081c55000 ---p 00000000 00:00 0                          [page size compat]
+7a2081c55000-7a2081c59000 r--p 0003c000 fe:09 26553967                   /system/lib64/android.hardware.graphics.composer@2.2.so
+7a2081c59000-7a2081c5a000 rw-p 00040000 fe:09 26553967                   /system/lib64/android.hardware.graphics.composer@2.2.so
+7a2081c69000-7a2081c6a000 ---p 00000000 00:00 0 
+7a2081c6a000-7a2081c85000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2081c85000-7a2081c86000 ---p 00000000 00:00 0 
+7a2081c86000-7a2081c95000 r--p 00000000 fe:09 26558578                   /system/lib64/libpng.so
+7a2081c95000-7a2081c96000 ---p 00000000 00:00 0                          [page size compat]
+7a2081c96000-7a2081cbb000 r-xp 00010000 fe:09 26558578                   /system/lib64/libpng.so
+7a2081cbb000-7a2081cbe000 ---p 00000000 00:00 0                          [page size compat]
+7a2081cbe000-7a2081cbf000 r--p 00038000 fe:09 26558578                   /system/lib64/libpng.so
+7a2081cce000-7a2081ccf000 r--p 00000000 fe:09 26553946                   /system/lib64/android.hardware.graphics.common@1.2.so
+7a2081ccf000-7a2081cd2000 ---p 00000000 00:00 0                          [page size compat]
+7a2081cd2000-7a2081cd3000 r-xp 00004000 fe:09 26553946                   /system/lib64/android.hardware.graphics.common@1.2.so
+7a2081cd3000-7a2081cd6000 ---p 00000000 00:00 0                          [page size compat]
+7a2081cd6000-7a2081cd7000 r--p 00008000 fe:09 26553946                   /system/lib64/android.hardware.graphics.common@1.2.so
+7a2081cee000-7a2081cef000 ---p 00000000 00:00 0 
+7a2081cef000-7a2081d09000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2081d09000-7a2081d0a000 ---p 00000000 00:00 0 
+7a2081d0a000-7a2081d0b000 r--p 00000000 fe:09 26554380                   /system/lib64/android.hardware.media@1.0.so
+7a2081d0b000-7a2081d0e000 ---p 00000000 00:00 0                          [page size compat]
+7a2081d0e000-7a2081d0f000 r-xp 00004000 fe:09 26554380                   /system/lib64/android.hardware.media@1.0.so
+7a2081d0f000-7a2081d12000 ---p 00000000 00:00 0                          [page size compat]
+7a2081d12000-7a2081d13000 r--p 00008000 fe:09 26554380                   /system/lib64/android.hardware.media@1.0.so
+7a2081d13000-7a2081d33000 r--s 00000000 00:13 406                        /dev/__properties__/u:object_r:surfaceflinger_color_prop:s0
+7a2081d33000-7a2081d34000 ---p 00000000 00:00 0 
+7a2081d34000-7a2081d54000 rw-p 00000000 00:00 0 
+7a2081d54000-7a2081d55000 ---p 00000000 00:00 0 
+7a2081d55000-7a2081d60000 r--p 00000000 fe:09 26554000                   /system/lib64/android.hardware.graphics.mapper@2.1.so
+7a2081d60000-7a2081d61000 ---p 00000000 00:00 0                          [page size compat]
+7a2081d61000-7a2081d6d000 r-xp 0000c000 fe:09 26554000                   /system/lib64/android.hardware.graphics.mapper@2.1.so
+7a2081d6d000-7a2081d6f000 r--p 00018000 fe:09 26554000                   /system/lib64/android.hardware.graphics.mapper@2.1.so
+7a2081d6f000-7a2081d71000 ---p 00000000 00:00 0 
+7a2081d71000-7a2081d72000 rw-p 0001c000 fe:09 26554000                   /system/lib64/android.hardware.graphics.mapper@2.1.so
+7a2081db3000-7a2081db9000 r--p 00000000 fe:09 26555256                   /system/lib64/libGLESv1_CM.so
+7a2081db9000-7a2081dbb000 ---p 00000000 00:00 0                          [page size compat]
+7a2081dbb000-7a2081dbe000 r-xp 00008000 fe:09 26555256                   /system/lib64/libGLESv1_CM.so
+7a2081dbe000-7a2081dbf000 ---p 00000000 00:00 0                          [page size compat]
+7a2081dbf000-7a2081dc0000 r--p 0000c000 fe:09 26555256                   /system/lib64/libGLESv1_CM.so
+7a2081dcf000-7a2081de1000 r--p 00000000 fe:09 26555126                   /system/lib64/libbinder_ndk.so
+7a2081de1000-7a2081de3000 ---p 00000000 00:00 0                          [page size compat]
+7a2081de3000-7a2081df7000 r-xp 00014000 fe:09 26555126                   /system/lib64/libbinder_ndk.so
+7a2081df7000-7a2081df9000 r--p 00028000 fe:09 26555126                   /system/lib64/libbinder_ndk.so
+7a2081df9000-7a2081dfb000 ---p 00000000 00:00 0 
+7a2081dfb000-7a2081dfc000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2081e09000-7a2081e12000 r--p 00000000 fe:09 26553900                   /system/lib64/android.hardware.graphics.allocator@2.0.so
+7a2081e12000-7a2081e15000 ---p 00000000 00:00 0                          [page size compat]
+7a2081e15000-7a2081e1f000 r-xp 0000c000 fe:09 26553900                   /system/lib64/android.hardware.graphics.allocator@2.0.so
+7a2081e1f000-7a2081e21000 ---p 00000000 00:00 0                          [page size compat]
+7a2081e21000-7a2081e23000 r--p 00018000 fe:09 26553900                   /system/lib64/android.hardware.graphics.allocator@2.0.so
+7a2081e23000-7a2081e25000 ---p 00000000 00:00 0 
+7a2081e25000-7a2081e26000 rw-p 0001c000 fe:09 26553900                   /system/lib64/android.hardware.graphics.allocator@2.0.so
+7a2081e2a000-7a2081e5a000 rw-s 100bf4000 00:13 1072                      /dev/dri/renderD128
+7a2081e5a000-7a2081e6d000 r--p 00000000 00:54 170328                     /apex/com.android.runtime/lib64/bionic/libm.so
+7a2081e6d000-7a2081e6e000 ---p 00000000 00:00 0                          [page size compat]
+7a2081e6e000-7a2081e96000 r-xp 00014000 00:54 170328                     /apex/com.android.runtime/lib64/bionic/libm.so
+7a2081e96000-7a2081e97000 r--p 0003c000 00:54 170328                     /apex/com.android.runtime/lib64/bionic/libm.so
+7a2081e97000-7a2081e9a000 ---p 00000000 00:00 0 
+7a2081e9a000-7a2081e9b000 rw-p 00040000 00:54 170328                     /apex/com.android.runtime/lib64/bionic/libm.so
+7a2081ea4000-7a2081ec4000 r--s 00000000 00:13 234                        /dev/__properties__/u:object_r:device_config_surface_flinger_native_boot_prop:s0
+7a2081ec4000-7a2081ecc000 r--p 00000000 fe:09 26557842                   /system/lib64/liblzma.so
+7a2081ecc000-7a2081eee000 r-xp 00008000 fe:09 26557842                   /system/lib64/liblzma.so
+7a2081eee000-7a2081ef0000 ---p 00000000 00:00 0                          [page size compat]
+7a2081ef0000-7a2081ef1000 r--p 0002c000 fe:09 26557842                   /system/lib64/liblzma.so
+7a2081ef1000-7a2081ef4000 ---p 00000000 00:00 0 
+7a2081ef4000-7a2081ef5000 rw-p 00030000 fe:09 26557842                   /system/lib64/liblzma.so
+7a2081ef5000-7a2081f00000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2081f0d000-7a2081f3d000 rw-s 1038b4000 00:13 1072                      /dev/dri/renderD128
+7a2081f3d000-7a2081ff1000 r--p 00000000 fe:09 26556928                   /system/lib64/libgui.so
+7a2081ff1000-7a2082115000 r-xp 000b4000 fe:09 26556928                   /system/lib64/libgui.so
+7a2082115000-7a2082140000 r--p 001d8000 fe:09 26556928                   /system/lib64/libgui.so
+7a2082140000-7a2082141000 ---p 00000000 00:00 0 
+7a2082141000-7a2082142000 rw-p 00204000 fe:09 26556928                   /system/lib64/libgui.so
+7a2082143000-7a2082144000 ---p 00000000 00:00 0 
+7a2082144000-7a2082187000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2082187000-7a2082188000 ---p 00000000 00:00 0 
+7a2082188000-7a2082189000 r--p 00000000 fe:09 26553938                   /system/lib64/android.hardware.graphics.common@1.0.so
+7a2082189000-7a208218c000 ---p 00000000 00:00 0                          [page size compat]
+7a208218c000-7a208218d000 r-xp 00004000 fe:09 26553938                   /system/lib64/android.hardware.graphics.common@1.0.so
+7a208218d000-7a2082190000 ---p 00000000 00:00 0                          [page size compat]
+7a2082190000-7a2082191000 r--p 00008000 fe:09 26553938                   /system/lib64/android.hardware.graphics.common@1.0.so
+7a20821a7000-7a20821a8000 ---p 00000000 00:00 0 
+7a20821a8000-7a20821c1000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a20821c1000-7a20821c2000 ---p 00000000 00:00 0 
+7a20821c2000-7a20821d5000 r--p 00000000 fe:09 26553926                   /system/lib64/android.hardware.graphics.bufferqueue@2.0.so
+7a20821d5000-7a20821d6000 ---p 00000000 00:00 0                          [page size compat]
+7a20821d6000-7a20821f5000 r-xp 00014000 fe:09 26553926                   /system/lib64/android.hardware.graphics.bufferqueue@2.0.so
+7a20821f5000-7a20821f6000 ---p 00000000 00:00 0                          [page size compat]
+7a20821f6000-7a20821fa000 r--p 00034000 fe:09 26553926                   /system/lib64/android.hardware.graphics.bufferqueue@2.0.so
+7a20821fa000-7a20821fb000 rw-p 00038000 fe:09 26553926                   /system/lib64/android.hardware.graphics.bufferqueue@2.0.so
+7a2082200000-7a2085c00000 ---p 00000000 00:00 0 
+7a2085c05000-7a2085c06000 ---p 00000000 00:00 0 
+7a2085c06000-7a2085c42000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2085c42000-7a2085c43000 ---p 00000000 00:00 0 
+7a2085c43000-7a2085c4c000 r--p 00000000 fe:09 26556786                   /system/lib64/libcutils.so
+7a2085c4c000-7a2085c4f000 ---p 00000000 00:00 0                          [page size compat]
+7a2085c4f000-7a2085c5a000 r-xp 0000c000 fe:09 26556786                   /system/lib64/libcutils.so
+7a2085c5a000-7a2085c5b000 ---p 00000000 00:00 0                          [page size compat]
+7a2085c5b000-7a2085c5d000 r--p 00018000 fe:09 26556786                   /system/lib64/libcutils.so
+7a2085c5d000-7a2085c5f000 ---p 00000000 00:00 0 
+7a2085c5f000-7a2085c60000 rw-p 0001c000 fe:09 26556786                   /system/lib64/libcutils.so
+7a2085c79000-7a2085c7a000 ---p 00000000 00:00 0 
+7a2085c7a000-7a2085c92000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2085c92000-7a2085c93000 ---p 00000000 00:00 0 
+7a2085c93000-7a2085cb3000 r--p 00000000 fe:09 26558597                   /system/lib64/libpowermanager.so
+7a2085cb3000-7a2085cd7000 r-xp 00020000 fe:09 26558597                   /system/lib64/libpowermanager.so
+7a2085cd7000-7a2085ce0000 r--p 00044000 fe:09 26558597                   /system/lib64/libpowermanager.so
+7a2085ce0000-7a2085ce3000 ---p 00000000 00:00 0 
+7a2085ce3000-7a2085ce4000 rw-p 00050000 fe:09 26558597                   /system/lib64/libpowermanager.so
+7a2085cef000-7a2085cf0000 ---p 00000000 00:00 0 
+7a2085cf0000-7a2085d16000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2085d16000-7a2085d17000 ---p 00000000 00:00 0 
+7a2085d17000-7a2085d1f000 r--p 00000000 fe:09 26556662                   /system/lib64/libgraphicsenv.so
+7a2085d1f000-7a2085d27000 r-xp 00008000 fe:09 26556662                   /system/lib64/libgraphicsenv.so
+7a2085d27000-7a2085d29000 r--p 00010000 fe:09 26556662                   /system/lib64/libgraphicsenv.so
+7a2085d29000-7a2085d2b000 ---p 00000000 00:00 0 
+7a2085d2b000-7a2085d2c000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2085d44000-7a2085d45000 ---p 00000000 00:00 0 
+7a2085d45000-7a2085d5c000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2085d5c000-7a2085d5d000 ---p 00000000 00:00 0 
+7a2085d5d000-7a2085d5e000 r--p 00000000 fe:09 26559540                   /system/lib64/libsync.so
+7a2085d5e000-7a2085d61000 ---p 00000000 00:00 0                          [page size compat]
+7a2085d61000-7a2085d62000 r-xp 00004000 fe:09 26559540                   /system/lib64/libsync.so
+7a2085d62000-7a2085d65000 ---p 00000000 00:00 0                          [page size compat]
+7a2085d65000-7a2085d66000 r--p 00008000 fe:09 26559540                   /system/lib64/libsync.so
+7a2085d66000-7a2085d69000 ---p 00000000 00:00 0 
+7a2085d69000-7a2085d6a000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2085d76000-7a2085d7a000 ---p 00000000 00:00 0 
+7a2085d7a000-7a2085d82000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2085d82000-7a2085d87000 r--p 00000000 fe:09 26558148                   /system/lib64/libnativewindow.so
+7a2085d87000-7a2085d8a000 ---p 00000000 00:00 0                          [page size compat]
+7a2085d8a000-7a2085d8d000 r-xp 00008000 fe:09 26558148                   /system/lib64/libnativewindow.so
+7a2085d8d000-7a2085d8e000 ---p 00000000 00:00 0                          [page size compat]
+7a2085d8e000-7a2085d8f000 r--p 0000c000 fe:09 26558148                   /system/lib64/libnativewindow.so
+7a2085d8f000-7a2085d92000 ---p 00000000 00:00 0 
+7a2085d92000-7a2085d93000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2085d9e000-7a2085d9f000 ---p 00000000 00:00 0 
+7a2085d9f000-7a2085dd5000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2085dd5000-7a2085dd6000 ---p 00000000 00:00 0 
+7a2085dd6000-7a2085dd7000 r--p 00000000 fe:09 26558143                   /system/lib64/libnativeloader_lazy.so
+7a2085dd7000-7a2085dda000 ---p 00000000 00:00 0                          [page size compat]
+7a2085dda000-7a2085ddb000 r-xp 00004000 fe:09 26558143                   /system/lib64/libnativeloader_lazy.so
+7a2085ddb000-7a2085dde000 ---p 00000000 00:00 0                          [page size compat]
+7a2085dde000-7a2085ddf000 r--p 00008000 fe:09 26558143                   /system/lib64/libnativeloader_lazy.so
+7a2085ddf000-7a2085de2000 ---p 00000000 00:00 0 
+7a2085de2000-7a2085de3000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2085de6000-7a2085dea000 ---p 00000000 00:00 0 
+7a2085dea000-7a2085df2000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2085df2000-7a2085df3000 ---p 00000000 00:00 0 
+7a2085df3000-7a2085e11000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2085e11000-7a2085e12000 ---p 00000000 00:00 0 
+7a2085e12000-7a2085e1b000 r--p 00000000 fe:09 26554410                   /system/lib64/android.hardware.power@1.0.so
+7a2085e1b000-7a2085e1e000 ---p 00000000 00:00 0                          [page size compat]
+7a2085e1e000-7a2085e29000 r-xp 0000c000 fe:09 26554410                   /system/lib64/android.hardware.power@1.0.so
+7a2085e29000-7a2085e2a000 ---p 00000000 00:00 0                          [page size compat]
+7a2085e2a000-7a2085e2c000 r--p 00018000 fe:09 26554410                   /system/lib64/android.hardware.power@1.0.so
+7a2085e2c000-7a2085e2e000 ---p 00000000 00:00 0 
+7a2085e2e000-7a2085e2f000 rw-p 0001c000 fe:09 26554410                   /system/lib64/android.hardware.power@1.0.so
+7a2085e2f000-7a2085e33000 ---p 00000000 00:00 0 
+7a2085e33000-7a2085e3b000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2085e3b000-7a2085e3c000 ---p 00000000 00:00 0 
+7a2085e3c000-7a2085e51000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2085e51000-7a2085e52000 ---p 00000000 00:00 0 
+7a2085e52000-7a2085e56000 ---p 00000000 00:00 0 
+7a2085e56000-7a2085e5e000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2085e5e000-7a2085e8b000 r--p 00000000 fe:09 26559802                   /system/lib64/libunwindstack.so
+7a2085e8b000-7a2085e8e000 ---p 00000000 00:00 0                          [page size compat]
+7a2085e8e000-7a2085f18000 r-xp 00030000 fe:09 26559802                   /system/lib64/libunwindstack.so
+7a2085f18000-7a2085f1a000 ---p 00000000 00:00 0                          [page size compat]
+7a2085f1a000-7a2085f22000 r--p 000bc000 fe:09 26559802                   /system/lib64/libunwindstack.so
+7a2085f22000-7a2085f23000 rw-p 000c4000 fe:09 26559802                   /system/lib64/libunwindstack.so
+7a2085f38000-7a2085f3c000 ---p 00000000 00:00 0 
+7a2085f3c000-7a2085f44000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2085f44000-7a2085f48000 ---p 00000000 00:00 0 
+7a2085f48000-7a2085f50000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2085f50000-7a2085f75000 r--p 00000000 fe:09 26553984                   /system/lib64/android.hardware.graphics.composer@2.4.so
+7a2085f75000-7a2085f78000 ---p 00000000 00:00 0                          [page size compat]
+7a2085f78000-7a2085fac000 r-xp 00028000 fe:09 26553984                   /system/lib64/android.hardware.graphics.composer@2.4.so
+7a2085fac000-7a2085fb3000 r--p 0005c000 fe:09 26553984                   /system/lib64/android.hardware.graphics.composer@2.4.so
+7a2085fb3000-7a2085fb4000 ---p 00000000 00:00 0 
+7a2085fb4000-7a2085fb5000 rw-p 00064000 fe:09 26553984                   /system/lib64/android.hardware.graphics.composer@2.4.so
+7a2085fbc000-7a2085fc0000 ---p 00000000 00:00 0 
+7a2085fc0000-7a2085fc8000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2085fc8000-7a2085fcc000 ---p 00000000 00:00 0 
+7a2085fcc000-7a2085fd4000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2085fe0000-7a2085fe5000 r--p 00000000 fe:09 26553895                   /system/lib64/android.hardware.graphics.allocator-V2-ndk.so
+7a2085fe5000-7a2085fe8000 ---p 00000000 00:00 0                          [page size compat]
+7a2085fe8000-7a2085fec000 r-xp 00008000 fe:09 26553895                   /system/lib64/android.hardware.graphics.allocator-V2-ndk.so
+7a2085fec000-7a2085fed000 r--p 0000c000 fe:09 26553895                   /system/lib64/android.hardware.graphics.allocator-V2-ndk.so
+7a2085fed000-7a2085ff0000 ---p 00000000 00:00 0 
+7a2085ff0000-7a2085ff1000 rw-p 00010000 fe:09 26553895                   /system/lib64/android.hardware.graphics.allocator-V2-ndk.so
+7a2085ff1000-7a2085ff2000 ---p 00000000 00:00 0 
+7a2085ff2000-7a2086007000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a2086007000-7a2086009000 ---p 00000000 00:00 0 
+7a2086009000-7a208601a000 rw-p 00000000 00:00 0                          [anon:scudo:secondary]
+7a208601a000-7a208601b000 ---p 00000000 00:00 0 
+7a208601b000-7a208602b000 rw-s 1038f4000 00:13 1072                      /dev/dri/renderD128
+7a208602b000-7a2086030000 r--p 00000000 fe:09 26554644                   /system/lib64/android.os.statsbootstrap_aidl-cpp.so
+7a2086030000-7a2086033000 ---p 00000000 00:00 0                          [page size compat]
+7a2086033000-7a2086036000 r-xp 00008000 fe:09 26554644                   /system/lib64/android.os.statsbootstrap_aidl-cpp.so
+7a2086036000-7a2086037000 ---p 00000000 00:00 0                          [page size compat]
+7a2086037000-7a2086039000 r--p 0000c000 fe:09 26554644                   /system/lib64/android.os.statsbootstrap_aidl-cpp.so
+7a2086039000-7a208603b000 ---p 00000000 00:00 0 
+7a208603b000-7a208603c000 rw-p 00010000 fe:09 26554644                   /system/lib64/android.os.statsbootstrap_aidl-cpp.so
+7a2086047000-7a2086084000 r--p 00000000 fe:09 26557060                   /system/lib64/libhidlbase.so
+7a2086084000-7a2086087000 ---p 00000000 00:00 0                          [page size compat]
+7a2086087000-7a20860e8000 r-xp 00040000 fe:09 26557060                   /system/lib64/libhidlbase.so
+7a20860e8000-7a20860eb000 ---p 00000000 00:00 0                          [page size compat]
+7a20860eb000-7a20860f6000 r--p 000a4000 fe:09 26557060                   /system/lib64/libhidlbase.so
+7a20860f6000-7a20860f7000 ---p 00000000 00:00 0 
+7a20860f7000-7a20860f8000 rw-p 000b0000 fe:09 26557060                   /system/lib64/libhidlbase.so
+7a20860ff000-7a2086103000 ---p 00000000 00:00 0 
+7a2086103000-7a208610b000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a208610b000-7a208610f000 ---p 00000000 00:00 0 
+7a208610f000-7a2086117000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2086117000-7a2086121000 r--p 00000000 fe:09 26553994                   /system/lib64/android.hardware.graphics.mapper@2.0.so
+7a2086121000-7a2086123000 ---p 00000000 00:00 0                          [page size compat]
+7a2086123000-7a208612f000 r-xp 0000c000 fe:09 26553994                   /system/lib64/android.hardware.graphics.mapper@2.0.so
+7a208612f000-7a2086131000 r--p 00018000 fe:09 26553994                   /system/lib64/android.hardware.graphics.mapper@2.0.so
+7a2086131000-7a2086133000 ---p 00000000 00:00 0 
+7a2086133000-7a2086134000 rw-p 0001c000 fe:09 26553994                   /system/lib64/android.hardware.graphics.mapper@2.0.so
+7a208613d000-7a208613e000 ---p 00000000 00:00 0 
+7a208613e000-7a208615e000 rw-p 00000000 00:00 0 
+7a208615e000-7a208615f000 ---p 00000000 00:00 0 
+7a208615f000-7a2086162000 r--p 00000000 fe:09 22849450                   /system/lib64/android.adpf.sessionmanager_aidl-ndk.so
+7a2086162000-7a2086163000 ---p 00000000 00:00 0                          [page size compat]
+7a2086163000-7a2086165000 r-xp 00004000 fe:09 22849450                   /system/lib64/android.adpf.sessionmanager_aidl-ndk.so
+7a2086165000-7a2086167000 ---p 00000000 00:00 0                          [page size compat]
+7a2086167000-7a2086168000 r--p 00008000 fe:09 22849450                   /system/lib64/android.adpf.sessionmanager_aidl-ndk.so
+7a2086168000-7a208616b000 ---p 00000000 00:00 0 
+7a208616b000-7a208616c000 rw-p 0000c000 fe:09 22849450                   /system/lib64/android.adpf.sessionmanager_aidl-ndk.so
+7a2086173000-7a2086177000 ---p 00000000 00:00 0 
+7a2086177000-7a208617f000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a208617f000-7a2086183000 ---p 00000000 00:00 0 
+7a2086183000-7a208618b000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a208618b000-7a20861ab000 r--s 00000000 00:13 368                        /dev/__properties__/u:object_r:property_service_version_prop:s0
+7a20861ab000-7a20861ac000 r--p 00000000 fe:09 26553851                   /system/lib64/android.hardware.drm.common-V1-ndk.so
+7a20861ac000-7a20861af000 ---p 00000000 00:00 0                          [page size compat]
+7a20861af000-7a20861b0000 r-xp 00004000 fe:09 26553851                   /system/lib64/android.hardware.drm.common-V1-ndk.so
+7a20861b0000-7a20861b3000 ---p 00000000 00:00 0                          [page size compat]
+7a20861b3000-7a20861b4000 r--p 00008000 fe:09 26553851                   /system/lib64/android.hardware.drm.common-V1-ndk.so
+7a20861b4000-7a20861b7000 ---p 00000000 00:00 0 
+7a20861b7000-7a20861b8000 rw-p 0000c000 fe:09 26553851                   /system/lib64/android.hardware.drm.common-V1-ndk.so
+7a20861c1000-7a20861c5000 ---p 00000000 00:00 0 
+7a20861c5000-7a20861cd000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20861cd000-7a20861d1000 ---p 00000000 00:00 0 
+7a20861d1000-7a20861d9000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20861d9000-7a20861da000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_lob]
+7a20861de000-7a20861e2000 ---p 00000000 00:00 0 
+7a20861e2000-7a20861ea000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20861ea000-7a20861f1000 r--p 00000000 fe:09 26559566                   /system/lib64/libtimestats_atoms_proto.so
+7a20861f1000-7a20861f2000 ---p 00000000 00:00 0                          [page size compat]
+7a20861f2000-7a20861f8000 r-xp 00008000 fe:09 26559566                   /system/lib64/libtimestats_atoms_proto.so
+7a20861f8000-7a20861fa000 ---p 00000000 00:00 0                          [page size compat]
+7a20861fa000-7a20861fb000 r--p 00010000 fe:09 26559566                   /system/lib64/libtimestats_atoms_proto.so
+7a20861fb000-7a20861fe000 ---p 00000000 00:00 0 
+7a20861fe000-7a20861ff000 rw-p 00014000 fe:09 26559566                   /system/lib64/libtimestats_atoms_proto.so
+7a2086203000-7a2086211000 r--p 00000000 fe:09 26559848                   /system/lib64/libutils.so
+7a2086211000-7a2086213000 ---p 00000000 00:00 0                          [page size compat]
+7a2086213000-7a2086224000 r-xp 00010000 fe:09 26559848                   /system/lib64/libutils.so
+7a2086224000-7a2086227000 ---p 00000000 00:00 0                          [page size compat]
+7a2086227000-7a2086228000 r--p 00024000 fe:09 26559848                   /system/lib64/libutils.so
+7a2086228000-7a208622b000 ---p 00000000 00:00 0 
+7a208622b000-7a208622c000 rw-p 00028000 fe:09 26559848                   /system/lib64/libutils.so
+7a2086235000-7a2086239000 ---p 00000000 00:00 0 
+7a2086239000-7a2086241000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2086241000-7a2086245000 ---p 00000000 00:00 0 
+7a2086245000-7a208624d000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a208624d000-7a2086250000 r--p 00000000 fe:09 26553933                   /system/lib64/android.hardware.graphics.common-V7-ndk.so
+7a2086250000-7a2086251000 ---p 00000000 00:00 0                          [page size compat]
+7a2086251000-7a2086254000 r-xp 00004000 fe:09 26553933                   /system/lib64/android.hardware.graphics.common-V7-ndk.so
+7a2086254000-7a2086255000 ---p 00000000 00:00 0                          [page size compat]
+7a2086255000-7a2086256000 r--p 00008000 fe:09 26553933                   /system/lib64/android.hardware.graphics.common-V7-ndk.so
+7a2086256000-7a2086259000 ---p 00000000 00:00 0 
+7a2086259000-7a208625a000 rw-p 0000c000 fe:09 26553933                   /system/lib64/android.hardware.graphics.common-V7-ndk.so
+7a208625c000-7a208625f000 rw-s 00000000 00:0a 142                        /dmabuf:system
+7a208625f000-7a2086263000 ---p 00000000 00:00 0 
+7a2086263000-7a208626b000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a208626b000-7a208626f000 ---p 00000000 00:00 0 
+7a208626f000-7a2086277000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2086277000-7a2086297000 r--s 00000000 00:13 392                        /dev/__properties__/u:object_r:servicemanager_prop:s0
+7a2086297000-7a20862a0000 r--p 00000000 fe:09 26553912                   /system/lib64/android.hardware.graphics.allocator@4.0.so
+7a20862a0000-7a20862a3000 ---p 00000000 00:00 0                          [page size compat]
+7a20862a3000-7a20862ac000 r-xp 0000c000 fe:09 26553912                   /system/lib64/android.hardware.graphics.allocator@4.0.so
+7a20862ac000-7a20862af000 ---p 00000000 00:00 0                          [page size compat]
+7a20862af000-7a20862b1000 r--p 00018000 fe:09 26553912                   /system/lib64/android.hardware.graphics.allocator@4.0.so
+7a20862b1000-7a20862b3000 ---p 00000000 00:00 0 
+7a20862b3000-7a20862b4000 rw-p 0001c000 fe:09 26553912                   /system/lib64/android.hardware.graphics.allocator@4.0.so
+7a20862b4000-7a20862b7000 rw-s 00000000 00:0a 146                        /dmabuf:system
+7a20862b7000-7a20862ba000 rw-s 00000000 00:0a 138                        /dmabuf:system
+7a20862ba000-7a20862be000 ---p 00000000 00:00 0 
+7a20862be000-7a20862c6000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20862c6000-7a20862ca000 ---p 00000000 00:00 0 
+7a20862ca000-7a20862d2000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20862d2000-7a208632a000 r--p 00000000 00:54 170299                     /apex/com.android.runtime/lib64/bionic/libc.so
+7a208632a000-7a20863cb000 r-xp 00058000 00:54 170299                     /apex/com.android.runtime/lib64/bionic/libc.so
+7a20863cb000-7a20863ce000 ---p 00000000 00:00 0                          [page size compat]
+7a20863ce000-7a20863d3000 r--p 000fc000 00:54 170299                     /apex/com.android.runtime/lib64/bionic/libc.so
+7a20863d3000-7a20863d6000 ---p 00000000 00:00 0 
+7a20863d6000-7a20863d7000 rw-p 00104000 00:54 170299                     /apex/com.android.runtime/lib64/bionic/libc.so
+7a20863d7000-7a20863ee000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a20863ee000-7a20863f2000 r--p 00000000 00:00 0                          [anon:.bss]
+7a20863f2000-7a20863fa000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a20863fa000-7a20863fd000 rw-s 00000000 00:0a 136                        /dmabuf:system
+7a20863fd000-7a2086400000 rw-s 00000000 00:0a 134                        /dmabuf:system
+7a2086400000-7a2089400000 ---p 00000000 00:00 0 
+7a2089400000-7a2089401000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089401000-7a2089402000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089402000-7a2089406000 ---p 00000000 00:00 0 
+7a2089406000-7a208940e000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a208940e000-7a208942e000 r--s 00000000 00:13 391                        /dev/__properties__/u:object_r:service_sf_present_timestamp_prop:s0
+7a208942e000-7a208944e000 r--s 00000000 00:13 272                        /dev/__properties__/u:object_r:graphics_config_prop:s0
+7a208944e000-7a2089453000 r--p 00000000 fe:09 26559608                   /system/lib64/libtracing_perfetto.so
+7a2089453000-7a2089456000 ---p 00000000 00:00 0                          [page size compat]
+7a2089456000-7a208945a000 r-xp 00008000 fe:09 26559608                   /system/lib64/libtracing_perfetto.so
+7a208945a000-7a208945b000 r--p 0000c000 fe:09 26559608                   /system/lib64/libtracing_perfetto.so
+7a208945b000-7a208945e000 ---p 00000000 00:00 0 
+7a208945e000-7a208945f000 rw-p 00010000 fe:09 26559608                   /system/lib64/libtracing_perfetto.so
+7a208945f000-7a2089460000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089460000-7a2089463000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089463000-7a2089467000 ---p 00000000 00:00 0 
+7a2089467000-7a208946f000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a208946f000-7a208948f000 r--s 00000000 00:13 273                        /dev/__properties__/u:object_r:graphics_config_writable_prop:s0
+7a208948f000-7a2089494000 r--p 00000000 fe:09 26557668                   /system/lib64/liblog.so
+7a2089494000-7a2089497000 ---p 00000000 00:00 0                          [page size compat]
+7a2089497000-7a20894a0000 r-xp 00008000 fe:09 26557668                   /system/lib64/liblog.so
+7a20894a0000-7a20894a3000 ---p 00000000 00:00 0                          [page size compat]
+7a20894a3000-7a20894a4000 r--p 00014000 fe:09 26557668                   /system/lib64/liblog.so
+7a20894a4000-7a20894a7000 ---p 00000000 00:00 0 
+7a20894a7000-7a20894a8000 rw-p 00018000 fe:09 26557668                   /system/lib64/liblog.so
+7a20894a8000-7a20894aa000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20894aa000-7a20894ac000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20894ac000-7a20894ad000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20894ad000-7a20894b1000 ---p 00000000 00:00 0 
+7a20894b1000-7a20894b9000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20894b9000-7a20894d9000 r--s 00000000 00:13 502                        /dev/__properties__/u:object_r:zygote_config_egl_prop:s0
+7a20894d9000-7a20894e4000 r--p 00000000 fe:09 26554389                   /system/lib64/android.hardware.power-V7-ndk.so
+7a20894e4000-7a20894e5000 ---p 00000000 00:00 0                          [page size compat]
+7a20894e5000-7a20894f0000 r-xp 0000c000 fe:09 26554389                   /system/lib64/android.hardware.power-V7-ndk.so
+7a20894f0000-7a20894f1000 ---p 00000000 00:00 0                          [page size compat]
+7a20894f1000-7a20894f2000 r--p 00018000 fe:09 26554389                   /system/lib64/android.hardware.power-V7-ndk.so
+7a20894f2000-7a20894f5000 ---p 00000000 00:00 0 
+7a20894f5000-7a20894f6000 rw-p 0001c000 fe:09 26554389                   /system/lib64/android.hardware.power-V7-ndk.so
+7a20894f6000-7a20894f7000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20894f7000-7a20894f8000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20894f8000-7a20894f9000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20894f9000-7a20894fa000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20894fa000-7a20894fb000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20894fe000-7a20894ff000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20894ff000-7a2089500000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089500000-7a2089501000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089501000-7a2089516000 r--p 00000000 fe:09 26553918                   /system/lib64/android.hardware.graphics.bufferqueue@1.0.so
+7a2089516000-7a2089519000 ---p 00000000 00:00 0                          [page size compat]
+7a2089519000-7a208953e000 r-xp 00018000 fe:09 26553918                   /system/lib64/android.hardware.graphics.bufferqueue@1.0.so
+7a208953e000-7a2089541000 ---p 00000000 00:00 0                          [page size compat]
+7a2089541000-7a2089545000 r--p 00040000 fe:09 26553918                   /system/lib64/android.hardware.graphics.bufferqueue@1.0.so
+7a2089545000-7a2089546000 rw-p 00044000 fe:09 26553918                   /system/lib64/android.hardware.graphics.bufferqueue@1.0.so
+7a2089546000-7a2089547000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089547000-7a2089548000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a208954b000-7a208954f000 ---p 00000000 00:00 0 
+7a208954f000-7a2089557000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2089557000-7a2089577000 r--s 00000000 00:13 256                        /dev/__properties__/u:object_r:exported_default_prop:s0
+7a2089577000-7a2089597000 r--s 00000000 00:13 416                        /dev/__properties__/u:object_r:system_prop:s0
+7a2089597000-7a208959f000 r--p 00000000 fe:09 26560120                   /system/lib64/libz.so
+7a208959f000-7a20895b1000 r-xp 00008000 fe:09 26560120                   /system/lib64/libz.so
+7a20895b1000-7a20895b3000 ---p 00000000 00:00 0                          [page size compat]
+7a20895b3000-7a20895b4000 r--p 0001c000 fe:09 26560120                   /system/lib64/libz.so
+7a20895b4000-7a20895b7000 ---p 00000000 00:00 0 
+7a20895b7000-7a20895b8000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a20895b8000-7a20895b9000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20895b9000-7a20895ba000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20895ba000-7a20895bb000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20895bb000-7a20895bf000 ---p 00000000 00:00 0 
+7a20895bf000-7a20895c7000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20895c7000-7a20895d7000 r--p 00000000 00:00 0                          [anon:atexit handlers]
+7a20895d7000-7a20895d8000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a20895d8000-7a20895d9000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_lob]
+7a20895d9000-7a20895da000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20895da000-7a20895de000 ---p 00000000 00:00 0 
+7a20895de000-7a20895e6000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20895e6000-7a2089606000 r--s 00000000 00:13 154                        /dev/__properties__/u:object_r:build_vendor_prop:s0
+7a2089606000-7a2089626000 r--s 00000000 00:13 454                        /dev/__properties__/u:object_r:userdebug_or_eng_prop:s0
+7a2089626000-7a2089627000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089627000-7a2089628000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089628000-7a2089629000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089629000-7a208962a000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a208962a000-7a208962d000 rw-s 00000000 00:0a 148                        /dmabuf:system
+7a208962d000-7a208962e000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a208962e000-7a2089632000 ---p 00000000 00:00 0 
+7a2089632000-7a208963a000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a208963a000-7a208965a000 r--s 00000000 00:13 153                        /dev/__properties__/u:object_r:build_prop:s0
+7a208965a000-7a208967a000 r--s 00000000 00:13 207                        /dev/__properties__/u:object_r:default_prop:s0
+7a208967a000-7a208969a000 r--s 00000000 00:13 144                        /dev/__properties__/u:object_r:bootloader_prop:s0
+7a208969a000-7a20896ba000 r--s 00000000 00:13 371                        /dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0
+7a20896ba000-7a20896be000 ---p 00000000 00:00 0 
+7a20896be000-7a20896c6000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20896c6000-7a20896ca000 ---p 00000000 00:00 0 
+7a20896ca000-7a20896d2000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a20896d2000-7a20896f2000 r--s 00000000 00:13 408                        /dev/__properties__/u:object_r:surfaceflinger_prop:s0
+7a20896f2000-7a20896f3000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a20896f3000-7a20896f4000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20896f4000-7a20896f5000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20896f5000-7a20896f6000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20896f6000-7a20896f7000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20896f7000-7a20896f8000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a20896f8000-7a20896fb000 rw-s 00000000 00:0a 140                        /dmabuf:system
+7a20896fb000-7a20896fe000 rw-s 00000000 00:0a 144                        /dmabuf:system
+7a20896fe000-7a208971e000 r--s 00000000 00:13 311                        /dev/__properties__/u:object_r:log_file_logger_prop:s0
+7a208971e000-7a208981c000 r--p 00000000 00:78 5                          /dev/binderfs/hwbinder
+7a208981c000-7a208981f000 r--p 00000000 fe:09 26558298                   /system/lib64/libnetd_client.so
+7a208981f000-7a2089820000 ---p 00000000 00:00 0                          [page size compat]
+7a2089820000-7a2089824000 r-xp 00004000 fe:09 26558298                   /system/lib64/libnetd_client.so
+7a2089824000-7a2089825000 r--p 00008000 fe:09 26558298                   /system/lib64/libnetd_client.so
+7a2089825000-7a2089828000 ---p 00000000 00:00 0 
+7a2089828000-7a2089829000 rw-p 0000c000 fe:09 26558298                   /system/lib64/libnetd_client.so
+7a2089829000-7a208982a000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a208982a000-7a208982d000 rw-s 00000000 00:0a 58                         /dmabuf:system
+7a208982d000-7a208984d000 r--s 00000000 00:13 313                        /dev/__properties__/u:object_r:log_tag_prop:s0
+7a208984d000-7a208986d000 r--s 00000000 00:13 280                        /dev/__properties__/u:object_r:heapprofd_prop:s0
+7a208986d000-7a208988d000 r--s 00000000 00:13 305                        /dev/__properties__/u:object_r:libc_debug_prop:s0
+7a208988d000-7a20898ad000 r--s 00000000 00:13 275                        /dev/__properties__/u:object_r:gwp_asan_prop:s0
+7a20898ad000-7a20898cd000 r--s 00000000 00:13 203                        /dev/__properties__/u:object_r:debug_prop:s0
+7a20898cd000-7a20898ed000 r--s 00000000 00:13 507                        /dev/__properties__/properties_serial
+7a20898ed000-7a2089908000 r--s 00000000 00:13 104                        /dev/__properties__/property_info
+7a2089908000-7a2089928000 r--s 00000000 00:13 286                        /dev/__properties__/u:object_r:hwservicemanager_prop:s0
+7a2089928000-7a2089948000 r--s 00000000 00:13 148                        /dev/__properties__/u:object_r:bq_config_prop:s0
+7a2089948000-7a2089968000 r--s 00000000 00:13 476                        /dev/__properties__/u:object_r:vendor_socket_hook_prop:s0
+7a2089968000-7a2089a28000 r--p 00000000 00:00 0                          [anon:linker_alloc]
+7a2089a28000-7a2089a2c000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a2c000-7a2089a2d000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089a30000-7a2089a31000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a31000-7a2089a32000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089a32000-7a2089a33000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089a33000-7a2089a34000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a34000-7a2089a37000 rw-s 00000000 00:0a 180                        /dmabuf:system
+7a2089a37000-7a2089a38000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a38000-7a2089a3b000 rw-s 00000000 00:0a 178                        /dmabuf:system
+7a2089a3b000-7a2089a3c000 r--s 00000000 103:02 33                        /metadata/aconfig/boot/system.val
+7a2089a3c000-7a2089a3d000 r--s 00000000 103:02 33                        /metadata/aconfig/boot/system.val
+7a2089a3d000-7a2089a3e000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a3e000-7a2089a3f000 r--s 00000000 103:02 33                        /metadata/aconfig/boot/system.val
+7a2089a3f000-7a2089a40000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089a40000-7a2089a41000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089a41000-7a2089a44000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a44000-7a2089a45000 r--s 00000000 103:02 33                        /metadata/aconfig/boot/system.val
+7a2089a45000-7a2089a47000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a47000-7a2089a48000 r--s 00000000 103:02 33                        /metadata/aconfig/boot/system.val
+7a2089a48000-7a2089a49000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a49000-7a2089a4a000 r--s 00000000 103:02 33                        /metadata/aconfig/boot/system.val
+7a2089a4a000-7a2089a4b000 r--s 00000000 103:02 33                        /metadata/aconfig/boot/system.val
+7a2089a4b000-7a2089a4c000 r--p 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089a4c000-7a2089a4d000 r-xp 00000000 00:00 0                          [anon:swiftshader_jit]
+7a2089a4d000-7a2089a51000 rw-p 00000000 00:00 0                          [anon:System property context nodes]
+7a2089a51000-7a2089a55000 ---p 00000000 00:00 0 
+7a2089a55000-7a2089a59000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:main]
+7a2089a59000-7a2089a5d000 ---p 00000000 00:00 0 
+7a2089a5d000-7a2089a70000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a70000-7a2089a90000 r--s 00000000 00:13 487                        /dev/__properties__/u:object_r:vndk_prop:s0
+7a2089a90000-7a2089a94000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089a94000-7a2089af4000 r--p 00000000 00:00 0                          [anon:linker_alloc]
+7a2089af4000-7a2089b14000 r--s 00000000 00:13 203                        /dev/__properties__/u:object_r:debug_prop:s0
+7a2089b14000-7a2089b15000 ---p 00000000 00:00 0 
+7a2089b15000-7a2089b1d000 rw-p 00000000 00:00 0 
+7a2089b1d000-7a2089b1e000 ---p 00000000 00:00 0 
+7a2089b1e000-7a2089b3e000 r--s 00000000 00:13 507                        /dev/__properties__/properties_serial
+7a2089b3e000-7a2089b42000 rw-p 00000000 00:00 0                          [anon:System property context nodes]
+7a2089b42000-7a2089b5d000 r--s 00000000 00:13 104                        /dev/__properties__/property_info
+7a2089b5d000-7a2089bbd000 r--p 00000000 00:00 0                          [anon:linker_alloc]
+7a2089bbd000-7a2089bc1000 ---p 00000000 00:00 0 
+7a2089bc1000-7a2089bc9000 rw-p 00000000 00:00 0                          [anon:thread signal stack]
+7a2089bc9000-7a2089bca000 r--s 00000000 103:02 33                        /metadata/aconfig/boot/system.val
+7a2089bca000-7a2089bcb000 r--s 00000000 103:02 33                        /metadata/aconfig/boot/system.val
+7a2089bcb000-7a2089bcc000 rw-p 00000000 00:00 0                          [anon:arc4random data]
+7a2089bcc000-7a2089bdc000 r--p 00000000 00:00 0                          [vvar]
+7a2089bdc000-7a2089be0000 r-xp 00000000 00:00 0                          [vdso]
+7a2089be0000-7a2089c47000 r--p 00000000 00:54 129326                     /apex/com.android.runtime/bin/linker64
+7a2089c47000-7a2089c48000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089c48000-7a2089dba000 r-xp 00068000 00:54 129326                     /apex/com.android.runtime/bin/linker64
+7a2089dba000-7a2089dbc000 rw-p 00000000 00:00 0                          [anon:bionic_alloc_small_objects]
+7a2089dbc000-7a2089dc6000 r--p 001dc000 00:54 129326                     /apex/com.android.runtime/bin/linker64
+7a2089dc6000-7a2089dc7000 r--p 00000000 00:00 0                          [anon:atexit handlers]
+7a2089dc7000-7a2089dc8000 rw-p 00000000 00:00 0                          [anon:arc4random data]
+7a2089dc8000-7a2089dcb000 rw-p 001e8000 00:54 129326                     /apex/com.android.runtime/bin/linker64
+7a2089dcb000-7a2089dd0000 rw-p 00000000 00:00 0                          [anon:.bss]
+7a2089dd0000-7a2089dd4000 r--p 00000000 00:00 0                          [anon:.bss]
+7a2089dd4000-7a2089dfb000 rw-p 00000000 00:00 0                          [anon:.bss]
+7fff9b6b1000-7fff9b6d3000 rw-p 00000000 00:00 0                          [stack]
+ffffffffff600000-ffffffffff604000 --xp 00000000 00:00 0                  [vsyscall]

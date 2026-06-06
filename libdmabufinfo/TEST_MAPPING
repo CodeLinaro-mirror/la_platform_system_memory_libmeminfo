@@ -3,5 +3,13 @@
     {
       "name": "dmabufinfo_test"
     }
+  ],
+  "kernel-presubmit": [
+    {
+      "name": "dmabuf_procfs_test"
+    },
+    {
+      "name": "dmabuf_procfs_fork_test"
+    }
   ]
 }

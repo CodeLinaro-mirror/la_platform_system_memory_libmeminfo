@@ -15,35 +15,15 @@
  */
 
 #include <errno.h>
-#include <inttypes.h>
+#include <getopt.h>
 #include <stdlib.h>
-#include <sys/mman.h>
 #include <unistd.h>
 
-#include <algorithm>
-#include <functional>
 #include <iostream>
-#include <sstream>
-#include <string>
-#include <vector>
 
-#include <android-base/stringprintf.h>
-#include <meminfo/procmeminfo.h>
+#include <smapinfo.h>
 
-using Vma = ::android::meminfo::Vma;
-using ProcMemInfo = ::android::meminfo::ProcMemInfo;
-using MemUsage = ::android::meminfo::MemUsage;
-
-// Global flags to control procmem output
-
-// Set to use page idle bits for working set detection
-bool use_pageidle = false;
-// hides map entries with zero rss
-bool hide_zeroes = false;
-// Reset working set and exit
-bool reset_wss = false;
-// Show working set, mutually exclusive with reset_wss;
-bool show_wss = false;
+using ::android::smapinfo::SortOrder;
 
 [[noreturn]] static void usage(int exit_status) {
     fprintf(stderr,
@@ -60,105 +40,30 @@ bool show_wss = false;
     exit(exit_status);
 }
 
-static void print_separator(std::stringstream& ss) {
-    if (show_wss) {
-        ss << ::android::base::StringPrintf("%7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %s\n",
-                                            "-------", "-------", "-------", "-------", "-------",
-                                            "-------", "-------", "-------", "-------", "");
-        return;
-    }
-    ss << ::android::base::StringPrintf("%7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %s\n",
-                                        "-------", "-------", "-------", "-------", "-------",
-                                        "-------", "-------", "-------", "-------", "-------", "");
-}
-
-static void print_header(std::stringstream& ss) {
-    if (show_wss) {
-        ss << ::android::base::StringPrintf("%7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %s\n",
-                                            "WRss", "WPss", "WUss", "WShCl", "WShDi", "WPrCl",
-                                            "WPrDi", "THP", "Flags", "Name");
-    } else {
-        ss << ::android::base::StringPrintf(
-                "%7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %s\n", "Vss", "Rss", "Pss",
-                "Uss", "ShCl", "ShDi", "PrCl", "PrDi", "THP", "Flags", "Name");
-    }
-    print_separator(ss);
-}
-
-static void print_stats(std::stringstream& ss, const MemUsage& stats) {
-    if (!show_wss) {
-        ss << ::android::base::StringPrintf("%6" PRIu64 "K  ", stats.vss);
-    }
-
-    ss << ::android::base::StringPrintf(
-            "%6" PRIu64 "K  %6" PRIu64 "K  %6" PRIu64 "K  %6" PRIu64 "K  %6" PRIu64 "K  %6" PRIu64
-            "K  %6" PRIu64 "K  %6" PRIu64 "K ",
-            stats.rss, stats.pss, stats.uss, stats.shared_clean, stats.shared_dirty,
-            stats.private_clean, stats.private_dirty, stats.thp);
-}
-
-static int show(const MemUsage& proc_stats, const std::vector<Vma>& maps) {
-    std::stringstream ss;
-    print_header(ss);
-    for (auto& vma : maps) {
-        const MemUsage& vma_stats = vma.usage;
-        if (hide_zeroes && vma_stats.rss == 0) {
-            continue;
-        }
-        print_stats(ss, vma_stats);
-
-        // TODO: b/141711064 fix libprocinfo to record (p)rivate or (s)hared flag
-        // for now always report as private
-        std::string flags_str("---p");
-        if (vma.flags & PROT_READ) flags_str[0] = 'r';
-        if (vma.flags & PROT_WRITE) flags_str[1] = 'w';
-        if (vma.flags & PROT_EXEC) flags_str[2] = 'x';
-
-        ss << ::android::base::StringPrintf("%7s  ", flags_str.c_str()) << vma.name << std::endl;
-    }
-    print_separator(ss);
-    print_stats(ss, proc_stats);
-    ss << "TOTAL" << std::endl;
-    std::cout << ss.str();
-
-    return 0;
-}
-
 int main(int argc, char* argv[]) {
+    bool use_pageidle = false;
+    bool hide_zeroes = false;
+    bool reset_wss = false;
+    bool show_wss = false;
+    SortOrder sort_order = SortOrder::BY_NONE;
+
     int opt;
-    auto pss_sort = [](const Vma& a, const Vma& b) {
-        uint64_t pss_a = a.usage.pss;
-        uint64_t pss_b = b.usage.pss;
-        return pss_a > pss_b;
-    };
-
-    auto uss_sort = [](const Vma& a, const Vma& b) {
-        uint64_t uss_a = a.usage.uss;
-        uint64_t uss_b = b.usage.uss;
-        return uss_a > uss_b;
-    };
-
-    std::function<bool(const Vma& a, const Vma& b)> sort_func = nullptr;
     while ((opt = getopt(argc, argv, "himpuWw")) != -1) {
         switch (opt) {
             case 'h':
                 hide_zeroes = true;
                 break;
             case 'i':
-                // TODO: libmeminfo doesn't support the flag to chose
-                // between idle page tracking vs clear_refs. So for now,
-                // this flag is unused and the library defaults to using
-                // /proc/<pid>/clear_refs for finding the working set.
                 use_pageidle = true;
                 break;
             case 'm':
-                // this is the default
+                sort_order = SortOrder::BY_NONE;
                 break;
             case 'p':
-                sort_func = pss_sort;
+                sort_order = SortOrder::BY_PSS;
                 break;
             case 'u':
-                sort_func = uss_sort;
+                sort_order = SortOrder::BY_USS;
                 break;
             case 'W':
                 reset_wss = true;
@@ -184,20 +89,11 @@ int main(int argc, char* argv[]) {
         exit(EXIT_FAILURE);
     }
 
-    if (reset_wss) {
-        if (!ProcMemInfo::ResetWorkingSet(pid)) {
-            std::cerr << "Failed to reset working set of pid : " << pid << std::endl;
-            exit(EXIT_FAILURE);
-        }
-        return 0;
+    bool success = ::android::smapinfo::run_procmem(pid, show_wss, hide_zeroes, use_pageidle,
+                                                    reset_wss, sort_order, std::cout, std::cerr);
+    if (!success) {
+        exit(EXIT_FAILURE);
     }
 
-    ProcMemInfo proc(pid, show_wss);
-    const MemUsage& proc_stats = proc.Usage();
-    std::vector<Vma> maps(proc.Maps());
-    if (sort_func != nullptr) {
-        std::sort(maps.begin(), maps.end(), sort_func);
-    }
-
-    return show(proc_stats, maps);
+    return 0;
 }

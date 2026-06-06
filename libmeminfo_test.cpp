@@ -22,6 +22,7 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -36,6 +37,8 @@
 #include <android-base/properties.h>
 #include <android-base/stringprintf.h>
 
+#include "meminfo_private.h"
+
 using namespace std;
 using namespace android::meminfo;
 using android::vintf::KernelVersion;
@@ -45,6 +48,18 @@ using android::vintf::VintfObject;
 namespace fs = std::filesystem;
 
 pid_t pid = -1;
+
+TEST(PageAcct, PageFlags) {
+    uint64_t flags;
+    bool success = PageAcct::Instance().PageFlags(0, &flags);
+    if (getuid() == 0) {
+        ASSERT_TRUE(success);
+    } else {
+        // we should correctly fail if the test was executed as
+	// a non-root uid.
+        ASSERT_FALSE(success);
+    }
+}
 
 TEST(ProcMemInfo, TestWorkingTestReset) {
     // Expect reset to succeed
@@ -158,6 +173,23 @@ TEST(ProcMemInfo, MapsUsageFillInAll) {
     for (auto& map : maps) {
         // Check that at least one usage stat was updated.
         ASSERT_NE(0, map.usage.vss);
+    }
+}
+
+TEST(ProcMemInfo, MapsWithPageIdle) {
+    bool supported = PageAcct::KernelHasPageIdle();
+    ProcMemInfo proc_mem(pid, true);
+    const std::vector<Vma>& maps = proc_mem.MapsWithPageIdle();
+
+    if (supported) {
+        ASSERT_FALSE(maps.empty());
+        uint64_t total_vss = 0;
+        for (const auto& map : maps) {
+            total_vss += map.usage.vss;
+        }
+        ASSERT_NE(0, total_vss);
+    } else {
+        ASSERT_TRUE(maps.empty());
     }
 }
 
@@ -381,6 +413,17 @@ TEST(ProcMemInfo, StatusVmRSSBogusFileTest) {
     ASSERT_EQ(StatusVmRSSFromFile(path, &rss), false);
 }
 
+TEST(ProcMemInfo, ForEachVmaFromMapsTest) {
+    ProcMemInfo proc_mem(pid);
+    std::vector<Vma> vmas;
+    auto collect_vmas = [&](const Vma& v) {
+        vmas.push_back(v);
+        return true;
+    };
+    ASSERT_TRUE(proc_mem.ForEachVmaFromMaps(collect_vmas));
+    ASSERT_GT(vmas.size(), 0);
+}
+
 TEST(ProcMemInfo, ForEachExistingVmaTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
@@ -394,8 +437,7 @@ TEST(ProcMemInfo, ForEachExistingVmaTest) {
     };
     EXPECT_TRUE(proc_mem.ForEachExistingVma(collect_vmas));
 
-    // The size of vmas is not checked because Smaps() will return 5 vmas on x86
-    // and 6 vmas otherwise, as [vsyscall] is not processed on x86.
+    EXPECT_EQ(vmas.size(), 5);
 
     // Expect values to be equal to what we have in testdata1/smaps_short
     // Check for names
@@ -509,27 +551,6 @@ TEST(ProcMemInfo, ForEachExistingVmaTest) {
     EXPECT_EQ(vmas[2].usage.swap_pss, 0);
     EXPECT_EQ(vmas[3].usage.swap_pss, 0);
     EXPECT_EQ(vmas[4].usage.swap_pss, 0);
-
-#ifndef __x86_64__
-    // vmas[5] will not exist on x86, as [vsyscall] would not be processed.
-    EXPECT_EQ(vmas[5].name, "[vsyscall]");
-    EXPECT_EQ(vmas[5].start, 0xffffffffff600000);
-    EXPECT_EQ(vmas[5].end, 0xffffffffff601000);
-    EXPECT_EQ(vmas[5].flags, PROT_READ | PROT_EXEC);
-    EXPECT_FALSE(vmas[5].is_shared);
-    EXPECT_EQ(vmas[5].offset, 0x0);
-    EXPECT_EQ(vmas[5].inode, 0);
-    EXPECT_EQ(vmas[5].usage.vss, 4);
-    EXPECT_EQ(vmas[5].usage.rss, 0);
-    EXPECT_EQ(vmas[5].usage.pss, 0);
-    EXPECT_EQ(vmas[5].usage.uss, 0);
-    EXPECT_EQ(vmas[5].usage.private_clean, 0);
-    EXPECT_EQ(vmas[5].usage.private_dirty, 0);
-    EXPECT_EQ(vmas[5].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[5].usage.shared_dirty, 0);
-    EXPECT_EQ(vmas[5].usage.swap, 0);
-    EXPECT_EQ(vmas[5].usage.swap_pss, 0);
-#endif
 }
 
 TEST(ProcMemInfo, ForEachVmaFromFile_SmapsTest) {
@@ -769,13 +790,8 @@ TEST(ProcMemInfo, SmapsTest) {
     auto vmas = proc_mem.Smaps(path);
 
     ASSERT_FALSE(vmas.empty());
-#ifndef __x86_64__
-    // We should get a total of 6 vmas
-    ASSERT_EQ(vmas.size(), 6);
-#else
     // We should get a total of 5 vmas ([vsyscall] is excluded)
     ASSERT_EQ(vmas.size(), 5);
-#endif
 
     // Expect values to be equal to what we have in testdata1/smaps_short
     // Check for sizes first
@@ -784,9 +800,6 @@ TEST(ProcMemInfo, SmapsTest) {
     EXPECT_EQ(vmas[2].usage.vss, 16896);
     EXPECT_EQ(vmas[3].usage.vss, 260);
     EXPECT_EQ(vmas[4].usage.vss, 6060);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.vss, 4);
-#endif
 
     // Check for names
     EXPECT_EQ(vmas[0].name, "[anon:dalvik-zygote-jit-code-cache]");
@@ -796,90 +809,60 @@ TEST(ProcMemInfo, SmapsTest) {
             << "Unknown map name " << vmas[2].name;
     EXPECT_EQ(vmas[3].name, "/system/priv-app/SettingsProvider/oat/x86_64/SettingsProvider.odex");
     EXPECT_EQ(vmas[4].name, "/system/lib64/libhwui.so");
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].name, "[vsyscall]");
-#endif
 
     EXPECT_EQ(vmas[0].usage.rss, 2048);
     EXPECT_EQ(vmas[1].usage.rss, 11188);
     EXPECT_EQ(vmas[2].usage.rss, 15272);
     EXPECT_EQ(vmas[3].usage.rss, 260);
     EXPECT_EQ(vmas[4].usage.rss, 4132);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.rss, 0);
-#endif
 
     EXPECT_EQ(vmas[0].usage.pss, 113);
     EXPECT_EQ(vmas[1].usage.pss, 2200);
     EXPECT_EQ(vmas[2].usage.pss, 15272);
     EXPECT_EQ(vmas[3].usage.pss, 260);
     EXPECT_EQ(vmas[4].usage.pss, 1274);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.pss, 0);
-#endif
 
     EXPECT_EQ(vmas[0].usage.uss, 0);
     EXPECT_EQ(vmas[1].usage.uss, 1660);
     EXPECT_EQ(vmas[2].usage.uss, 15272);
     EXPECT_EQ(vmas[3].usage.uss, 260);
     EXPECT_EQ(vmas[4].usage.uss, 0);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.uss, 0);
-#endif
 
     EXPECT_EQ(vmas[0].usage.private_clean, 0);
     EXPECT_EQ(vmas[1].usage.private_clean, 0);
     EXPECT_EQ(vmas[2].usage.private_clean, 0);
     EXPECT_EQ(vmas[3].usage.private_clean, 260);
     EXPECT_EQ(vmas[4].usage.private_clean, 0);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.private_clean, 0);
-#endif
 
     EXPECT_EQ(vmas[0].usage.private_dirty, 0);
     EXPECT_EQ(vmas[1].usage.private_dirty, 1660);
     EXPECT_EQ(vmas[2].usage.private_dirty, 15272);
     EXPECT_EQ(vmas[3].usage.private_dirty, 0);
     EXPECT_EQ(vmas[4].usage.private_dirty, 0);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.private_dirty, 0);
-#endif
 
     EXPECT_EQ(vmas[0].usage.shared_clean, 0);
     EXPECT_EQ(vmas[1].usage.shared_clean, 80);
     EXPECT_EQ(vmas[2].usage.shared_clean, 0);
     EXPECT_EQ(vmas[3].usage.shared_clean, 0);
     EXPECT_EQ(vmas[4].usage.shared_clean, 4132);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.shared_clean, 0);
-#endif
 
     EXPECT_EQ(vmas[0].usage.shared_dirty, 2048);
     EXPECT_EQ(vmas[1].usage.shared_dirty, 9448);
     EXPECT_EQ(vmas[2].usage.shared_dirty, 0);
     EXPECT_EQ(vmas[3].usage.shared_dirty, 0);
     EXPECT_EQ(vmas[4].usage.shared_dirty, 0);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.shared_dirty, 0);
-#endif
 
     EXPECT_EQ(vmas[0].usage.swap, 0);
     EXPECT_EQ(vmas[1].usage.swap, 0);
     EXPECT_EQ(vmas[2].usage.swap, 0);
     EXPECT_EQ(vmas[3].usage.swap, 0);
     EXPECT_EQ(vmas[4].usage.swap, 0);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.swap, 0);
-#endif
 
     EXPECT_EQ(vmas[0].usage.swap_pss, 0);
     EXPECT_EQ(vmas[1].usage.swap_pss, 0);
     EXPECT_EQ(vmas[2].usage.swap_pss, 0);
     EXPECT_EQ(vmas[3].usage.swap_pss, 0);
     EXPECT_EQ(vmas[4].usage.swap_pss, 0);
-#ifndef __x86_64__
-    EXPECT_EQ(vmas[5].usage.swap_pss, 0);
-#endif
 }
 
 TEST(ProcMemInfo, SmapsPopulatesUsageTest) {
@@ -890,11 +873,7 @@ TEST(ProcMemInfo, SmapsPopulatesUsageTest) {
 
     // Expect values to be equal to sums of usage in testdata1/smaps_short. For
     // this data, only vss differs on x86.
-#ifndef __x86_64__
-    EXPECT_EQ(proc_mem.Usage().vss, 67192);
-#else
     EXPECT_EQ(proc_mem.Usage().vss, 67188);
-#endif
     EXPECT_EQ(proc_mem.Usage().rss, 32900);
     EXPECT_EQ(proc_mem.Usage().pss, 19119);
     EXPECT_EQ(proc_mem.Usage().uss, 17192);
@@ -934,6 +913,7 @@ SReclaimable:      44432 kB
 SUnreclaim:        42032 kB
 KernelStack:        4880 kB
 PageTables:         2900 kB
+SecPageTables:        56 kB
 NFS_Unstable:          0 kB
 Bounce:                0 kB
 WritebackTmp:          0 kB
@@ -942,6 +922,7 @@ Committed_AS:      80296 kB
 VmallocTotal:   263061440 kB
 VmallocUsed:       65536 kB
 VmallocChunk:          0 kB
+Percpu:            18432 kB
 AnonHugePages:      6144 kB
 ShmemHugePages:        0 kB
 ShmemPmdMapped:        0 kB
@@ -985,6 +966,8 @@ Hugepagesize:       2048 kB)meminfo";
     EXPECT_EQ(mi.mem_cma_total_kb(), 131072);
     EXPECT_EQ(mi.mem_cma_free_kb(), 130380);
     EXPECT_EQ(mi.mem_swap_cached_kb(), 29252);
+    EXPECT_EQ(mi.mem_sec_page_tables_kb(), 56);
+    EXPECT_EQ(mi.mem_percpu_kb(), 18432);
 }
 
 TEST(SysMemInfo, TestEmptyFile) {
@@ -996,6 +979,13 @@ TEST(SysMemInfo, TestEmptyFile) {
     SysMemInfo mi;
     EXPECT_TRUE(mi.ReadMemInfo(tf.path));
     EXPECT_EQ(mi.mem_total_kb(), 0);
+}
+
+TEST(SysMemInfo, TestZramCompacted) {
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string zram_mmstat_dir = exec_dir + "/testdata1/";
+    SysMemInfo mi;
+    ASSERT_EQ(mi.mem_compacted_kb(zram_mmstat_dir.c_str()), 116086);
 }
 
 TEST(SysMemInfo, TestZramTotal) {
@@ -1037,6 +1027,8 @@ enum {
     MEMINFO_CMA_TOTAL,
     MEMINFO_CMA_FREE,
     MEMINFO_SWAP_CACHED,
+    MEMINFO_SEC_PAGE_TABLES,
+    MEMINFO_PERCPU,
     MEMINFO_COUNT
 };
 
@@ -1068,6 +1060,7 @@ SReclaimable:      44432 kB
 SUnreclaim:        42032 kB
 KernelStack:        4880 kB
 PageTables:         2900 kB
+SecPageTables:        56 kB
 NFS_Unstable:          0 kB
 Bounce:                0 kB
 WritebackTmp:          0 kB
@@ -1076,6 +1069,7 @@ Committed_AS:      80296 kB
 VmallocTotal:   263061440 kB
 VmallocUsed:       65536 kB
 VmallocChunk:          0 kB
+Percpu:            18432 kB
 AnonHugePages:      6144 kB
 ShmemHugePages:        0 kB
 ShmemPmdMapped:        0 kB
@@ -1127,6 +1121,8 @@ Hugepagesize:       2048 kB)meminfo";
     EXPECT_EQ(mem[MEMINFO_CMA_TOTAL], 131072);
     EXPECT_EQ(mem[MEMINFO_CMA_FREE], 130380);
     EXPECT_EQ(mem[MEMINFO_SWAP_CACHED], 29252);
+    EXPECT_EQ(mem[MEMINFO_SEC_PAGE_TABLES], 56);
+    EXPECT_EQ(mem[MEMINFO_PERCPU], 18432);
 }
 
 TEST(SysMemInfo, TestVmallocInfoNoMemory) {
@@ -1185,32 +1181,6 @@ TEST(SysMemInfo, TestVmallocInfoAll) {
     EXPECT_EQ(ReadVmallocInfo(file.c_str()), 7 * getpagesize());
 }
 
-TEST(SysMemInfo, TestReadIonHeapsSizeKb) {
-    std::string total_heaps_kb = R"total_heaps_kb(98480)total_heaps_kb";
-    uint64_t size;
-
-    TemporaryFile tf;
-    ASSERT_TRUE(tf.fd != -1);
-    ASSERT_TRUE(::android::base::WriteStringToFd(total_heaps_kb, tf.fd));
-    std::string file = std::string(tf.path);
-
-    ASSERT_TRUE(ReadIonHeapsSizeKb(&size, file));
-    EXPECT_EQ(size, 98480);
-}
-
-TEST(SysMemInfo, TestReadIonPoolsSizeKb) {
-    std::string total_pools_kb = R"total_pools_kb(416)total_pools_kb";
-    uint64_t size;
-
-    TemporaryFile tf;
-    ASSERT_TRUE(tf.fd != -1);
-    ASSERT_TRUE(::android::base::WriteStringToFd(total_pools_kb, tf.fd));
-    std::string file = std::string(tf.path);
-
-    ASSERT_TRUE(ReadIonPoolsSizeKb(&size, file));
-    EXPECT_EQ(size, 416);
-}
-
 TEST(SysMemInfo, TestReadGpuTotalUsageKb) {
     uint64_t size;
 
@@ -1262,6 +1232,21 @@ TEST_F(CmaSysfsStats, TestReadKernelCmaUsageKb) {
     uint64_t size;
     ASSERT_TRUE(ReadKernelCmaUsageKb(&size, cma_sysfs_stats_path));
     ASSERT_EQ(size, (4 * getpagesize()) / 1024);
+}
+
+TEST(AndroidProcHeaps, ExtractAndroidHeapStatsTest) {
+    AndroidHeapStats stats[_NUM_HEAP];
+    memset(stats, 0, sizeof(stats));
+    bool foundSwapPss;
+
+    ASSERT_TRUE(ExtractAndroidHeapStats(pid, stats, &foundSwapPss));
+
+    uint64_t total_pss = 0;
+    for (int i = 0; i < _NUM_CORE_HEAP; i++) {
+        total_pss += stats[i].pss;
+    }
+
+    ASSERT_GT(total_pss, 0);
 }
 
 TEST(AndroidProcHeaps, ExtractAndroidHeapStatsFromFileTest) {
@@ -1324,17 +1309,17 @@ class DmabufHeapStats : public ::testing::Test {
   public:
     virtual void SetUp() {
         fs::current_path(fs::temp_directory_path());
-        buffer_stats_path = fs::current_path() / "buffers";
-        ASSERT_TRUE(fs::create_directory(buffer_stats_path));
+        sysfs_buffer_stats_path = fs::current_path() / "buffers";
+        ASSERT_TRUE(fs::create_directory(sysfs_buffer_stats_path));
         heap_root_path = fs::current_path() / "dma_heap";
         ASSERT_TRUE(fs::create_directory(heap_root_path));
     }
     virtual void TearDown() {
-        fs::remove_all(buffer_stats_path);
+        fs::remove_all(sysfs_buffer_stats_path);
         fs::remove_all(heap_root_path);
     }
 
-    fs::path buffer_stats_path;
+    fs::path sysfs_buffer_stats_path;
     fs::path heap_root_path;
 };
 
@@ -1346,7 +1331,7 @@ TEST_F(DmabufHeapStats, TestDmabufHeapTotalExportedKb) {
     ASSERT_TRUE(android::base::WriteStringToFile("test", system_heap_path));
 
     for (unsigned int inode_number = 74831; inode_number < 74841; inode_number++) {
-        auto buffer_path = buffer_stats_path / StringPrintf("%u", inode_number);
+        auto buffer_path = sysfs_buffer_stats_path / StringPrintf("%u", inode_number);
         ASSERT_TRUE(fs::create_directories(buffer_path));
 
         auto buffer_size_path = buffer_path / "size";
@@ -1358,7 +1343,8 @@ TEST_F(DmabufHeapStats, TestDmabufHeapTotalExportedKb) {
         ASSERT_TRUE(android::base::WriteStringToFile(exp_name, exp_name_path));
     }
 
-    ASSERT_TRUE(ReadDmabufHeapTotalExportedKb(&size, heap_root_path, buffer_stats_path));
+    // This version of the API with path args is now test-only
+    ASSERT_TRUE(ReadDmabufHeapTotalExportedKb(&size, heap_root_path, sysfs_buffer_stats_path));
     ASSERT_EQ(size, 20);
 }
 
@@ -1373,6 +1359,369 @@ TEST(SysMemInfo, TestReadDmaBufHeapPoolsSizeKb) {
 
     ASSERT_TRUE(ReadDmabufHeapPoolsSizeKb(&size, file));
     EXPECT_EQ(size, 416);
+}
+
+TEST(SysMemInfo, TestReadSlabInfo) {
+    std::string slabinfo = R"slabinfo(slabinfo - version: 2.1
+# name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>
+kmalloc-64        439896 443904     64   64    1 : tunables    0    0    0 : slabdata   6936   6936      0
+kmalloc-192        43803  45045    192   21    1 : tunables    0    0    0 : slabdata   2145   2145      0
+kmalloc-128        60421  63328    128   32    1 : tunables    0    0    0 : slabdata   1979   1979      0
+)slabinfo";
+
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(slabinfo, tf.fd));
+    std::string file = std::string(tf.path);
+
+    int page_size = getpagesize();
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    ASSERT_TRUE(ReadSlabInfo(&slab_cache_stats, file));
+    ASSERT_EQ(slab_cache_stats.size(), 3);
+    ASSERT_EQ(slab_cache_stats["kmalloc-64"].totalMemUsageKb, (page_size * 1 * 6936) / 1024);
+    ASSERT_EQ(slab_cache_stats["kmalloc-128"].totalMemUsageKb, (page_size * 1 * 1979) / 1024);
+    ASSERT_EQ(slab_cache_stats["kmalloc-192"].totalMemUsageKb, (page_size * 1 * 2145) / 1024);
+}
+
+TEST(SysMemInfo, TestReadSlabInfoBadVersion) {
+    std::string slabinfo = R"slabinfo(slabinfo - version: 2.2
+# name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>
+kmalloc-64        439896 443904     64   64    1 : tunables    0    0    0 : slabdata   6936   6936      0
+kmalloc-192        43803  45045    192   21    1 : tunables    0    0    0 : slabdata   2145   2145      0
+kmalloc-128        60421  63328    128   32    1 : tunables    0    0    0 : slabdata   1979   1979      0
+)slabinfo";
+
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(slabinfo, tf.fd));
+    std::string file = std::string(tf.path);
+
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    ASSERT_FALSE(ReadSlabInfo(&slab_cache_stats, file));
+}
+
+TEST(SysMemInfo, TestReadSlabInfoDuplicateSlabs) {
+    std::string slabinfo = R"slabinfo(slabinfo - version: 2.1
+# name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>
+kmalloc-64        439896 443904     64   64    1 : tunables    0    0    0 : slabdata   6936   6936      0
+kmalloc-64         43803  45045    192   21    1 : tunables    0    0    0 : slabdata   2145   2145      0
+kmalloc-128        60421  63328    128   32    1 : tunables    0    0    0 : slabdata   1979   1979      0
+)slabinfo";
+
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(slabinfo, tf.fd));
+    std::string file = std::string(tf.path);
+
+    int page_size = getpagesize();
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    ASSERT_TRUE(ReadSlabInfo(&slab_cache_stats, file));
+    ASSERT_EQ(slab_cache_stats.size(), 2);
+    ASSERT_EQ(slab_cache_stats["kmalloc-64"].totalMemUsageKb, (page_size * 1 * (6936 + 2145)) / 1024);
+    ASSERT_EQ(slab_cache_stats["kmalloc-128"].totalMemUsageKb, (page_size * 1 * 1979) / 1024);
+}
+
+TEST(SysMemInfo, TestReadSlabInfoEmptyFile) {
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    std::string file = std::string(tf.path);
+
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    // Verifies that reading an empty file fails gracefully and doesn't leak memory
+    // This exercises the getline() failure path when reading the header.
+    ASSERT_FALSE(ReadSlabInfo(&slab_cache_stats, file));
+}
+
+TEST(SysMemInfo, TestReadSlabInfoMalformedHeader) {
+    std::string slabinfo = "slabinfo - version: 2\n";
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(slabinfo, tf.fd));
+    std::string file = std::string(tf.path);
+
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    // Verifies that a malformed header is rejected and memory is freed.
+    ASSERT_FALSE(ReadSlabInfo(&slab_cache_stats, file));
+}
+
+TEST(SysMemInfo, TestReadSlabInfoOnlyHeader) {
+    std::string slabinfo = "slabinfo - version: 2.1\n";
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(slabinfo, tf.fd));
+    std::string file = std::string(tf.path);
+
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    // Verifies that a file with only a header fails gracefully when trying to read the second line.
+    ASSERT_FALSE(ReadSlabInfo(&slab_cache_stats, file));
+}
+
+TEST(ProcMemInfo, ParseSizeToBytes_Valid) {
+    EXPECT_EQ(std::optional<uint64_t>(0), ParseSizeToBytes("0MB"));
+    EXPECT_EQ(std::optional<uint64_t>(1024), ParseSizeToBytes("1024B"));
+    EXPECT_EQ(std::optional<uint64_t>(0), ParseSizeToBytes("0GiB"));
+    EXPECT_EQ(std::optional<uint64_t>(1000), ParseSizeToBytes("1K"));
+    EXPECT_EQ(std::optional<uint64_t>(1000), ParseSizeToBytes("1KB"));
+    EXPECT_EQ(std::optional<uint64_t>(1024), ParseSizeToBytes("1KiB"));
+    EXPECT_EQ(std::optional<uint64_t>(10 * 1000), ParseSizeToBytes("10KB"));
+    EXPECT_EQ(std::optional<uint64_t>(10 * 1024), ParseSizeToBytes("10KiB"));
+    EXPECT_EQ(std::optional<uint64_t>(100 * 1000), ParseSizeToBytes("100KB"));
+    EXPECT_EQ(std::optional<uint64_t>(100 * 1024), ParseSizeToBytes("100KiB"));
+    EXPECT_EQ(std::optional<uint64_t>(1000 * 1000), ParseSizeToBytes("1000KB"));
+    EXPECT_EQ(std::optional<uint64_t>(1000 * 1024), ParseSizeToBytes("1000KiB"));
+    EXPECT_EQ(std::optional<uint64_t>(70 * 1000 * 1000), ParseSizeToBytes("70M"));
+    EXPECT_EQ(std::optional<uint64_t>(70 * 1000 * 1000), ParseSizeToBytes("70MB"));
+    EXPECT_EQ(std::optional<uint64_t>(70 * 1024 * 1024), ParseSizeToBytes("70MiB"));
+    EXPECT_EQ(std::optional<uint64_t>(700000 * 1000), ParseSizeToBytes("700000KB"));
+    EXPECT_EQ(std::optional<uint64_t>(700000 * 1024), ParseSizeToBytes("700000KiB"));
+    EXPECT_EQ(std::optional<uint64_t>(200 * 1000 * 1000), ParseSizeToBytes("200MB"));
+    EXPECT_EQ(std::optional<uint64_t>(200 * 1024 * 1024), ParseSizeToBytes("200MiB"));
+    EXPECT_EQ(std::optional<uint64_t>(1000 * 1000 * 1000), ParseSizeToBytes("1000MB"));
+    EXPECT_EQ(std::optional<uint64_t>(1000 * 1024 * 1024), ParseSizeToBytes("1000MiB"));
+    EXPECT_EQ(std::optional<uint64_t>(600ULL * 1024 * 1024 * 1024), ParseSizeToBytes("600GiB"));
+    EXPECT_EQ(std::optional<uint64_t>(999ULL * 1000 * 1000 * 1000), ParseSizeToBytes("999GB"));
+    EXPECT_EQ(std::optional<uint64_t>(999ULL * 1000 * 1000 * 1000), ParseSizeToBytes("999 gB"));
+    EXPECT_EQ(std::optional<uint64_t>(999ULL * 1000 * 1000 * 1000), ParseSizeToBytes("999 gb"));
+    EXPECT_EQ(std::optional<uint64_t>(9999ULL * 1000 * 1000 * 1000), ParseSizeToBytes("9999GB"));
+    EXPECT_EQ(std::optional<uint64_t>(9000ULL * 1000 * 1000 * 1000),
+              ParseSizeToBytes(" 9000 GB   "));
+    EXPECT_EQ(std::optional<uint64_t>(1234ULL * 1000 * 1000 * 1000),
+              ParseSizeToBytes(" 1234 GB  "));
+    EXPECT_EQ(std::optional<uint64_t>(1234567890ULL * 1000), ParseSizeToBytes(" 1234567890 KB  "));
+    EXPECT_EQ(std::optional<uint64_t>(1234567890ULL * 1024), ParseSizeToBytes(" 1234567890 KiB  "));
+    EXPECT_EQ(std::optional<uint64_t>(123), ParseSizeToBytes("123B"));
+}
+
+TEST(ProcMemInfo, ParseSizeToBytes_Invalid) {
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("null"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes(""));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("     "));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("KB"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("123 dd"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("Invalid"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes(" ABC890 KB  "));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("-=+90 KB  "));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("--123"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("-KB"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("++123"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("+"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("+ 1 +"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("+--+ 1 +"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("1GB+"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes(" -1 b "));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes(" -0 gib "));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("+200MB"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("200"));
+    EXPECT_EQ(std::nullopt, ParseSizeToBytes("0200MB"));
+}
+
+TEST(AndroidProcessHeaps, TestExtractAndroidBitmapStats) {
+    // clang-format off
+    std::string smaps =
+            "12c00000-12c64000 rw-s 00000000 00:01 123                /dev/ashmem/bitmap/allocate_0_100x100_size-40000_id-123 (deleted)\n"
+            "Size:                400 kB\n"
+            "Pss:                 400 kB\n"
+            "12cc8000-12d2c000 rw-s 00000000 00:01 124                /dev/ashmem/bitmap/allocate_2_100x100_size-40000_id-456 (deleted)\n"
+            "Size:                400 kB\n"
+            "Pss:                 400 kB\n"
+            "12d2c000-12d3c000 rw-s 00000000 00:01 125                /dev/ashmem/bitmap (deleted)\n"
+            "Size:                 64 kB\n"
+            "Pss:                  64 kB\n"
+            "12d3c000-12d4c000 rw-s 00000000 00:01 126                /memfd:bitmap (deleted)\n"
+            "Size:                 64 kB\n"
+            "Pss:                  64 kB\n";
+    // clang-format on
+
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(android::base::WriteStringToFd(smaps, tf.fd));
+
+    AndroidHeapStats stats[_NUM_HEAP];
+    memset(&stats, 0, sizeof(stats));
+    bool foundSwapPss;
+    AndroidBitmapStats bitmap_stats;
+
+    ASSERT_TRUE(ExtractAndroidHeapStatsFromFile(tf.path, stats, &foundSwapPss, &bitmap_stats));
+    EXPECT_EQ(bitmap_stats.total_count, 4);
+    EXPECT_EQ(bitmap_stats.total_size_kb, 928);
+    EXPECT_EQ(bitmap_stats.unique_count, 4);
+    EXPECT_EQ(bitmap_stats.unique_size_kb, 928);
+}
+
+
+
+
+// Verifies ProcMemInfo::SmapsOrRollup member function on a live process.
+// This test is primarily run to ensure code coverage for the SmapsOrRollup path.
+// Detailed verification of the parsed values is covered by other unit tests.
+TEST(ProcMemInfo, SmapsOrRollupMemberTest) {
+    ProcMemInfo proc_mem(pid);
+    MemUsage stats;
+    ASSERT_TRUE(proc_mem.SmapsOrRollup(&stats));
+}
+
+// Verifies ProcMemInfo::SmapsOrRollupPss member function on a live process.
+TEST(ProcMemInfo, SmapsOrRollupPssMemberTest) {
+    ProcMemInfo proc_mem(pid);
+    uint64_t pss;
+    ASSERT_TRUE(proc_mem.SmapsOrRollupPss(&pss));
+    EXPECT_GT(pss, 0);
+}
+
+// Verifies ProcMemInfo::StatusVmRSS member function on a live process.
+TEST(ProcMemInfo, StatusVmRSSMemberTest) {
+    ProcMemInfo proc_mem(pid);
+    uint64_t rss;
+    ASSERT_TRUE(proc_mem.StatusVmRSS(&rss));
+    EXPECT_GT(rss, 0);
+}
+
+// Verifies ProcMemInfo::ForEachVmaFromMaps overload with buffer reuse.
+TEST(ProcMemInfo, ForEachVmaFromMapsBufferTest) {
+    ProcMemInfo proc_mem(pid);
+    std::string buffer;
+    int count = 0;
+    ASSERT_TRUE(proc_mem.ForEachVmaFromMaps(
+            [&](Vma&) {
+                count++;
+                return true;
+            },
+            buffer));
+    EXPECT_GT(count, 0);
+    EXPECT_FALSE(buffer.empty());
+}
+
+// Verifies ProcMemInfo::Smaps with swap offset collection enabled.
+TEST(ProcMemInfo, SmapsSwapOffsetCollectionTest) {
+    if (getuid() != 0) {
+        GTEST_SKIP() << "Requires root access to read page map";
+    }
+    ProcMemInfo proc_mem(pid);
+    auto vmas = proc_mem.Smaps("", true, true);
+    EXPECT_GT(vmas.size(), 0);
+}
+
+// Verifies repeated Smaps calls return the same result.
+TEST(ProcMemInfo, SmapsEarlyReturnTest) {
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    ProcMemInfo proc_mem(pid);
+    const auto& vmas1 = proc_mem.Smaps(path);
+    const auto& vmas2 = proc_mem.Smaps(path);
+    EXPECT_EQ(&vmas1, &vmas2);
+}
+
+// Verifies ForEachExistingVma error paths.
+TEST(ProcMemInfo, ForEachExistingVmaErrorTest) {
+    ProcMemInfo proc_mem(pid);
+    EXPECT_FALSE(proc_mem.ForEachExistingVma([](Vma&) { return true; }));
+
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    // Ensure that maps_ is not empty before testing ForEachExistingVma() early abort,
+    // as ForEachExistingVma() fails immediately if maps_ is empty.
+    const auto& vmas = proc_mem.Smaps(path);
+    ASSERT_FALSE(vmas.empty());
+
+    EXPECT_FALSE(proc_mem.ForEachExistingVma([](Vma&) { return false; }));
+}
+
+// Verifies standalone *FromFile functions with invalid paths.
+TEST(ProcMemInfo, FromFileInvalidPathTest) {
+    MemUsage stats;
+    EXPECT_FALSE(SmapsOrRollupFromFile("/nonexistent/path", &stats));
+
+    uint64_t pss;
+    EXPECT_FALSE(SmapsOrRollupPssFromFile("/nonexistent/path", &pss));
+
+    uint64_t rss;
+    EXPECT_FALSE(StatusVmRSSFromFile("/nonexistent/path", &rss));
+}
+
+// Verifies error handling when calling methods on an invalid PID.
+TEST(ProcMemInfo, InvalidPidErrorTest) {
+    ProcMemInfo proc_mem(-1);
+    EXPECT_TRUE(proc_mem.Maps().empty());
+    EXPECT_TRUE(proc_mem.MapsWithoutUsageStats().empty());
+    EXPECT_EQ(proc_mem.Usage().pss, 0);
+    EXPECT_TRUE(proc_mem.SwapOffsets().empty());
+
+    std::vector<uint64_t> pagemap;
+    Vma fake_vma = {0x1000, 0x2000, 0, 0, "", 0, false};
+    EXPECT_FALSE(proc_mem.PageMap(fake_vma, &pagemap));
+
+    EXPECT_TRUE(proc_mem.Smaps("", false, true).empty());
+    EXPECT_FALSE(proc_mem.FillInVmaStats(fake_vma));
+
+    EXPECT_FALSE(ProcMemInfo::ResetWorkingSet(-1));
+
+    ProcMemInfo proc_mem_wss(-1, true);
+    EXPECT_EQ(proc_mem_wss.Wss().pss, 0);
+}
+
+TEST(ProcMemInfo, ForEachVmaFromFileErrorTest) {
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string smaps_path =
+            ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    std::string maps_path =
+            ::android::base::StringPrintf("%s/testdata1/maps_short", exec_dir.c_str());
+
+    // Verify that the files open and parse successfully with a callback that returns true,
+    // ensuring that the subsequent EXPECT_FALSE failures are strictly caused by the callback
+    // returning false.
+    ASSERT_TRUE(ForEachVmaFromFile(smaps_path, [](Vma&) { return true; }, true));
+    ASSERT_TRUE(ForEachVmaFromFile(maps_path, [](Vma&) { return true; }, false));
+    EXPECT_FALSE(ForEachVmaFromFile(smaps_path, [](Vma&) { return false; }, true));
+    EXPECT_FALSE(ForEachVmaFromFile(maps_path, [](Vma&) { return false; }, false));
+
+    int count = 0;
+    EXPECT_FALSE(ForEachVmaFromFile(
+            smaps_path,
+            [&count](Vma&) {
+                count++;
+                return count < 6;
+            },
+            true));
+
+    TemporaryFile tf;
+    ASSERT_TRUE(::android::base::WriteStringToFile("invalid maps line\n", tf.path));
+    EXPECT_FALSE(ForEachVmaFromFile(tf.path, [](Vma&) { return true; }, false));
+}
+
+TEST(ProcMemInfo, WssTest) {
+    ProcMemInfo proc_mem(pid, true);
+    const MemUsage& wss = proc_mem.Wss();
+    EXPECT_GT(wss.vss, 0);
+}
+
+TEST(ProcMemInfo, SmapsErrorTest) {
+    ProcMemInfo proc_mem(-1);
+    EXPECT_TRUE(proc_mem.Smaps("").empty());
+
+    ProcMemInfo proc_mem_valid(pid);
+    EXPECT_TRUE(proc_mem_valid.Smaps("/nonexistent/path").empty());
+}
+
+TEST(ProcMemInfo, PreadErrorTest) {
+    ProcMemInfo proc_mem(pid);
+    // 0x7fffffffffff0000 is an unmapped high userspace address.
+    // FillInVmaStats (which reads pagemap) for it should fail.
+    Vma invalid_vma = {0x7fffffffffff0000, 0x7fffffffffff1000, 0, 0, "", 0, false};
+    EXPECT_FALSE(proc_mem.FillInVmaStats(invalid_vma));
+
+    TemporaryFile tf;
+    ASSERT_TRUE(::android::base::WriteStringToFile(
+            "7fffffffffff0000-7fffffffffff1000 rw-p 0000 00:00 0 [anon]\n", tf.path));
+    EXPECT_TRUE(proc_mem.Smaps(tf.path, true, true).empty());
+}
+
+TEST(ProcMemInfo, PageMapPreadErrorTest) {
+    ProcMemInfo proc_mem(pid);
+    std::vector<uint64_t> pagemap;
+    // 0x7fffffffffff0000 is an unmapped high userspace address.
+    // PageMap (which reads pagemap) for it should fail.
+    Vma invalid_vma = {0x7fffffffffff0000, 0x7fffffffffff1000, 0, 0, "", 0, false};
+    EXPECT_FALSE(proc_mem.PageMap(invalid_vma, &pagemap));
 }
 
 int main(int argc, char** argv) {

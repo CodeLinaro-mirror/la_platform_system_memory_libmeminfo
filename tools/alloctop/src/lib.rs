@@ -105,8 +105,8 @@ pub fn parse_allocinfo(filename: &str) -> io::Result<Vec<AllocInfo>> {
 /// * `sort_by`: The criteria by which to sort the data, as defined by the `SortBy` enum.
 pub fn sort_allocinfo(data: &mut [AllocInfo], sort_by: SortBy) {
     match sort_by {
-        SortBy::Size => data.sort_by(|a, b| b.size.cmp(&a.size)),
-        SortBy::Calls => data.sort_by(|a, b| b.calls.cmp(&a.calls)),
+        SortBy::Size => data.sort_by_key(|b| std::cmp::Reverse(b.size)),
+        SortBy::Calls => data.sort_by_key(|b| std::cmp::Reverse(b.calls)),
         SortBy::Tag => data.sort_by(|a, b| a.tag.cmp(&b.tag)),
     }
 }

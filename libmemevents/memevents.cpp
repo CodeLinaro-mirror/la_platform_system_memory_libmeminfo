@@ -195,7 +195,8 @@ MemEventListener::MemEventListener(MemEventClient client, bool attachTpForTests)
     }
 
     memBpfRb = std::make_unique<MemBpfRingbuf>();
-    if (auto status = memBpfRb->Initialize(kClientRingBuffers[client].c_str()); !status.ok()) {
+    if (auto status = memBpfRb->Initialize(kClientRingBuffers[client].c_str());
+        !status.has_value()) {
         /*
          * We allow for the listener to load gracefully, but we added safeguad
          * throughout the public APIs to prevent the listener to do any actions.
@@ -364,7 +365,7 @@ bool MemEventListener::getMemEvents(std::vector<mem_event_t>& mem_events) {
         if (mEventsRegistered[mem_event.type]) mem_events.emplace_back(mem_event);
     });
 
-    if (!ret.ok()) {
+    if (!ret.has_value()) {
         LOG(ERROR) << "memevent failed getting memory events: " << ret.error().message();
         return false;
     }

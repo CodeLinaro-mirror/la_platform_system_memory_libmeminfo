@@ -42,6 +42,7 @@ cc_binary {
     shared_libs: [
         "libbase",
         "libmeminfo",
+        "libsmapinfo",
     ],
 }
 
@@ -94,6 +95,7 @@ cc_binary {
         "libbase",
         "liblog",
         "libmeminfo",
+        "libsmapinfo",
     ],
 }
 
@@ -109,5 +111,27 @@ cc_binary {
         "libbase",
         "libmeminfo",
         "libsmapinfo",
+    ],
+}
+
+rust_bindgen {
+    name: "libcachestat_bindgen",
+    crate_name: "cachestat_bindgen",
+    wrapper_src: "cachestat_wrapper.h",
+    source_stem: "bindings",
+    bindgen_flags: [
+        "--allowlist-item __NR_cachestat",
+        "--allowlist-item cachestat",
+        "--allowlist-item cachestat_range",
+    ],
+    header_libs: ["libc_uapi"],
+}
+
+rust_binary {
+    name: "cachestat",
+    srcs: ["cachestat.rs"],
+    rustlibs: [
+        "liblibc",
+        "libcachestat_bindgen",
     ],
 }
