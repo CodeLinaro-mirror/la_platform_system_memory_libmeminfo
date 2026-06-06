@@ -168,7 +168,8 @@ TEST(SysMemInfo, TestEmptyFile) {
 
 TEST(SysMemInfo, TestZramCompacted) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string zram_mmstat_dir = exec_dir + "/testdata1/";
+    // Redirect to consolidated mock sysfs zram0 containing stashed mm_stat
+    std::string zram_mmstat_dir = exec_dir + "/testdata/sys/block/zram0";
     SysMemInfo mi;
     ASSERT_EQ(mi.mem_compacted_kb(zram_mmstat_dir.c_str()), 116086);
 }
@@ -177,11 +178,40 @@ TEST(SysMemInfo, TestZramTotal) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
 
     SysMemInfo mi;
-    std::string zram_mmstat_dir = exec_dir + "/testdata1/";
+    // Redirect to consolidated mock sysfs zram0 containing stashed mm_stat
+    std::string zram_mmstat_dir = exec_dir + "/testdata/sys/block/zram0";
     EXPECT_EQ(mi.mem_zram_kb(zram_mmstat_dir.c_str()), 30504);
 
-    std::string zram_memused_dir = exec_dir + "/testdata2/";
+    // Redirect to consolidated mock sysfs zram1 containing stashed mem_used_total fallback
+    std::string zram_memused_dir = exec_dir + "/testdata/sys/block/zram1";
     EXPECT_EQ(mi.mem_zram_kb(zram_memused_dir.c_str()), 30504);
+}
+
+TEST(SysMemInfo, TestZramGlobal) {
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string original_sysfs = get_sysfs_dir();
+    // Redirect global sysfs path to our mock directory to verify multi-device Zram
+    // parsing (zram0 using mm_stat and zram1 falling back to mem_used_total) without
+    // relying on live device /sys state.
+    set_sysfs_dir(exec_dir + "/testdata/sys");
+
+    SysMemInfo mi;
+    EXPECT_EQ(mi.mem_zram_kb(), 61008);        // zram0 (30504) + zram1 (30504)
+    EXPECT_EQ(mi.mem_compacted_kb(), 116086);  // zram0 compacted (116086) + zram1 (0)
+
+    set_sysfs_dir(original_sysfs);
+}
+
+TEST(SysMemInfo, TestReadVmallocInfoDefaultPath) {
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string original_procfs = get_procfs_dir();
+    // Redirect global procfs path to verify ReadVmallocInfo parsing using the default
+    // path "/proc/vmallocinfo" redirected to our stashed mock file.
+    set_procfs_dir(exec_dir + "/testdata/proc");
+
+    EXPECT_EQ(ReadVmallocInfo(), 103292928);
+
+    set_procfs_dir(original_procfs);
 }
 
 TEST(SysMemInfo, TestZramWithTags) {

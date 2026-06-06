@@ -287,7 +287,7 @@ Provides Android-specific heap classification matching the framework's `Debug.ge
 
 ## Unit Test Suite Reference
 
-The unit test suite contains **64 tests** in `libmeminfo_test.cpp`. They verify correct parsing, edge
+The unit test suite contains **72 tests** in `libmeminfo_test.cpp`. They verify correct parsing, edge
 cases, error logging, and optimizations.
 
 ### 1. `PageAcct` Tests (PFN Accounting)
@@ -312,6 +312,8 @@ cases, error logging, and optimizations.
     `SmapsOrRollupPss()`.
 *   `StatusVmRSSTest`: Verifies that `StatusVmRSS` correctly extracts RSS from `/proc/<pid>/status`.
 *   `StatusVmRSSBogusFileTest`: Verifies error handling when status file is malformed.
+*   `ParseSizeToBytes_Valid` / `ParseSizeToBytes_Invalid`: Verifies parsing of kernel size strings
+    (e.g., "10KB", "1KiB", "1GiB") into bytes, including boundary cases.
 *   `ForEachVmaFromMapsTest`: Verifies maps parsing callback is successfully executed.
 *   `ForEachExistingVmaTest`: Verifies that iterating over already cached VMAs works and matches
     parsed maps.
@@ -319,7 +321,7 @@ cases, error logging, and optimizations.
     for maps and smaps formats.
 *   `SmapsReturnTest`: Verifies that `Smaps()` returns a non-empty list of VMAs.
 *   `SmapsTest`: Comprehensive validation of `Smaps()` parsing fields (start, end, offset, name,
-    inode) against a hardcoded `smaps_short` test file.
+    inode) against a stashed `proc/651/smaps` test file.
 *   `SmapsPopulatesUsageTest`: Verifies that `Smaps()` correctly accumulates
     total `MemUsage` during collection.
 *   `SmapsOrRollupMemberTest`:
@@ -359,8 +361,11 @@ cases, error logging, and optimizations.
 *   `TestSysMemInfoFile`: Parses a custom `/proc/meminfo` test file and verifies all getters return
     the exact expected values in KB.
 *   `TestEmptyFile`: Verifies `SysMemInfo` returns `0` for all fields on empty files.
-*   `TestZramCompacted` / `TestZramTotal` / `TestZramWithTags`: Verifies correct parsing of Zram
-    sysfs files (`mm_stat` and `mem_used_total`) under different mock structures.
+*   `TestZramCompacted` / `TestZramTotal` / `TestZramWithTags` / `TestZramGlobal`: Verifies correct
+    parsing of Zram sysfs files (`mm_stat` and `mem_used_total`) under different mock structures and
+    global sysfs redirection.
+*   `TestReadVmallocInfoDefaultPath`: Verifies global procfs redirection during `ReadVmallocInfo`
+    parsing.
 *   `TestVmallocInfoNoMemory` / `TestVmallocInfoKernel` / `TestVmallocInfoModule` /
     `TestVmallocInfoAll`: Validates `/proc/vmallocinfo` parsing under different allocation types.
 *   `TestReadGpuTotalUsageKb`: Verifies global GPU usage reading from BPF maps.
@@ -417,3 +422,106 @@ The following rules must be followed during the development session:
     *   Anytime code modifications are done in this project, `AGENT.md` **must** be updated
         to reflect the code changes and ensure the documentation remains fully up-to-date
         with the current state of the `libmeminfo` code, APIs, and test suite.
+
+----------------------------------------------------------------------------------------------------
+
+### On-Device Regression Verification (Frozen Snapshot Strategy)
+
+When modifying the core memory parsing logic in `libmeminfo` (e.g., changes to `/proc` or `/sys`
+parsing in `procmeminfo.cpp`, `sysmeminfo.cpp`, `pageacct.cpp`, `androidprocheaps.cpp`), you must
+verify the changes on a live device (or emulator) to ensure zero regression.
+
+Because live system metrics fluctuate continuously, comparing the output of a system tool against a
+newly built tool on live paths will produce diffs due to natural memory fluctuations, not library
+bugs. To prevent this, you must use a **Frozen Snapshot Verification** strategy.
+
+#### 1. Target Resolution
+Before executing the verification, resolve the target device product name (used to locate build
+artifacts):
+```bash
+source build/envsetup.sh
+# Select your lunch target (e.g., cf_x86_64_phone-trunk_staging-userdebug)
+lunch <target>
+# Print target product directory name (e.g., vsoc_x86_64)
+get_build_var TARGET_DEVICE
+```
+We will refer to this variable as `<TARGET_DEVICE>` below.
+
+#### 2. Process-Level Verification (e.g. showmap)
+For tools that support reading from custom files (like `showmap -f`):
+
+1.  **Dump a Frozen Snapshot**:
+    Find the PID of a stable target process (e.g. `surfaceflinger` or `system_server`):
+    ```bash
+    adb shell pidof surfaceflinger
+    ```
+    Dump its smaps to a temporary location on the device:
+    ```bash
+    adb shell cat /proc/<PID>/smaps > /data/local/tmp/frozen.smaps
+    ```
+
+2.  **Run the Baseline**:
+    Run the pre-existing system tool on the frozen file. This baseline tool links against the
+    system's pre-installed `libmeminfo.so`:
+    ```bash
+    adb shell "showmap -f /data/local/tmp/frozen.smaps" > /tmp/baseline_output.txt
+    ```
+
+3.  **Build and Push the Modified Library**:
+    Build `libmeminfo` and the tool binary:
+    ```bash
+    m libmeminfo libsmapinfo showmap
+    ```
+    Push the new libraries and the tool binary to a temporary directory on the device:
+    ```bash
+    adb push out/target/product/<TARGET_DEVICE>/system/lib64/libmeminfo.so /data/local/tmp/
+    adb push out/target/product/<TARGET_DEVICE>/system/lib64/libsmapinfo.so /data/local/tmp/
+    adb push out/target/product/<TARGET_DEVICE>/system/bin/showmap /data/local/tmp/showmap2
+    ```
+
+4.  **Run the Modified Tool**:
+    Run the newly built tool on the frozen snapshot, forcing it to use the new libraries via
+    `LD_LIBRARY_PATH`:
+    ```bash
+    adb shell "LD_LIBRARY_PATH=/data/local/tmp /data/local/tmp/showmap2 -f /data/local/tmp/frozen.smaps" > /tmp/new_output.txt
+    ```
+
+5.  **Compare Outputs**:
+    Diff the baseline and new outputs:
+    ```bash
+    diff -u /tmp/baseline_output.txt /tmp/new_output.txt
+    ```
+    The diff **must be completely empty**. Any differences indicate a regression or unintended
+    functional change in the library parsing logic.
+
+#### 3. System-Wide Verification (e.g. procrank, procmem)
+For tools that do not support reading from custom files via CLI options:
+
+1.  **Live Run Comparison**:
+    Since we cannot easily freeze system-wide `/proc/meminfo` or `/proc/<pid>/maps` globally for system
+    binaries, run both the baseline and new tool in rapid succession on the live system and compare
+    outputs.
+    Build and push the new tool:
+    ```bash
+    m procrank
+    adb push out/target/product/<TARGET_DEVICE>/system/bin/procrank /data/local/tmp/procrank2
+    ```
+    Execute and compare:
+    ```bash
+    adb shell "procrank" > /tmp/procrank_baseline.txt
+    adb shell "LD_LIBRARY_PATH=/data/local/tmp /data/local/tmp/procrank2" > /tmp/procrank_new.txt
+    diff -u /tmp/procrank_baseline.txt /tmp/procrank_new.txt
+    ```
+    *Note*: Expect minor diffs in memory values (RSS/PSS) for rapidly fluctuating processes, but the
+    overall output structure, column layouts, and stable PIDs must match.
+
+2.  **Automated Offline Verification**:
+    To guarantee 100% regression-free parsing for these tools on static data, you must run the
+    offline unit test suite:
+    ```bash
+    atest libmeminfo_test
+    ```
+    The `smapinfo_tools_test.cpp` file contains offline tests for all tools (`procrank`, `procmem`,
+    `librank`, `wsstop`) that mock the entire `/proc` and `/sys` filesystems using stashed database
+    paths (via `set_procfs_dir()` / `set_sysfs_dir()`), ensuring exact calculation match.
+

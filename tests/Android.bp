@@ -42,9 +42,8 @@ cc_test {
     ],
 
     data: [
-        "testdata1/*",
-        "testdata2/*",
         "testdata/**/*",
+        "showmap_test.sh",
     ],
 }
 
@@ -62,6 +61,7 @@ cc_benchmark {
     ],
 
     data: [
-        "testdata1/*",
+        // Force Soong to re-evaluate glob to include new zram1/mm_stat mock file
+        "testdata/**/*",
     ],
 }

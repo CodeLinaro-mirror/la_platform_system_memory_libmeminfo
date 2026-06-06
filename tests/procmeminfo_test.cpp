@@ -364,25 +364,28 @@ VmFlags: rd wr mr mw me ac
 TEST(ProcMemInfo, SmapsOrRollupPssSmapsTest) {
     // Correctly parse smaps file to gather pss
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
 
     uint64_t pss;
     ASSERT_EQ(SmapsOrRollupPssFromFile(path, &pss), true);
-    EXPECT_EQ(pss, 19119);
+    EXPECT_EQ(pss, 11545);
 }
 
 TEST(ProcMemInfo, StatusVmRSSTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/status", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/status", exec_dir.c_str());
 
     uint64_t rss;
     ASSERT_EQ(StatusVmRSSFromFile(path, &rss), true);
-    EXPECT_EQ(rss, 730764);
+    EXPECT_EQ(rss, 29896);
 }
 
 TEST(ProcMemInfo, StatusVmRSSBogusFileTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
 
     uint64_t rss;
     ASSERT_EQ(StatusVmRSSFromFile(path, &rss), false);
@@ -401,7 +404,8 @@ TEST(ProcMemInfo, ForEachVmaFromMapsTest) {
 
 TEST(ProcMemInfo, ForEachExistingVmaTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
     ProcMemInfo proc_mem(pid);
     // Populate maps_.
     proc_mem.Smaps(path);
@@ -412,126 +416,60 @@ TEST(ProcMemInfo, ForEachExistingVmaTest) {
     };
     EXPECT_TRUE(proc_mem.ForEachExistingVma(collect_vmas));
 
-    EXPECT_EQ(vmas.size(), 5);
+    EXPECT_EQ(vmas.size(), 1111);
 
-    // Expect values to be equal to what we have in testdata1/smaps_short
-    // Check for names
-    EXPECT_EQ(vmas[0].name, "[anon:dalvik-zygote-jit-code-cache]");
-    EXPECT_EQ(vmas[1].name, "/system/framework/x86_64/boot-framework.art");
-    EXPECT_TRUE(vmas[2].name == "[anon:libc_malloc]" || vmas[2].name.starts_with("[anon:scudo:"))
-            << "Unknown map name " << vmas[2].name;
-    EXPECT_EQ(vmas[3].name, "/system/priv-app/SettingsProvider/oat/x86_64/SettingsProvider.odex");
-    EXPECT_EQ(vmas[4].name, "/system/lib64/libhwui.so");
+    // Verify details of first few VMAs
+    EXPECT_EQ(vmas[0].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[0].start, 0x6065394f0000);
+    EXPECT_EQ(vmas[0].end, 0x6065396d3000);
+    EXPECT_EQ(vmas[0].flags, PROT_READ);
+    EXPECT_EQ(vmas[0].usage.vss, 1932);
+    EXPECT_EQ(vmas[0].usage.rss, 388);
+    EXPECT_EQ(vmas[0].usage.pss, 388);
+    EXPECT_EQ(vmas[0].usage.uss, 388);
 
-    // Check start address
-    EXPECT_EQ(vmas[0].start, 0x54c00000);
-    EXPECT_EQ(vmas[1].start, 0x701ea000);
-    EXPECT_EQ(vmas[2].start, 0x70074dd8d000);
-    EXPECT_EQ(vmas[3].start, 0x700755a2d000);
-    EXPECT_EQ(vmas[4].start, 0x7007f85b0000);
+    EXPECT_EQ(vmas[1].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[1].start, 0x6065396d4000);
+    EXPECT_EQ(vmas[1].end, 0x606539e29000);
+    EXPECT_EQ(vmas[1].flags, PROT_READ | PROT_EXEC);
+    EXPECT_EQ(vmas[1].usage.vss, 7508);
+    EXPECT_EQ(vmas[1].usage.rss, 3016);
+    EXPECT_EQ(vmas[1].usage.pss, 3016);
+    EXPECT_EQ(vmas[1].usage.uss, 3016);
 
-    // Check end address
-    EXPECT_EQ(vmas[0].end, 0x56c00000);
-    EXPECT_EQ(vmas[1].end, 0x70cdb000);
-    EXPECT_EQ(vmas[2].end, 0x70074ee0d000);
-    EXPECT_EQ(vmas[3].end, 0x700755a6e000);
-    EXPECT_EQ(vmas[4].end, 0x7007f8b9b000);
+    EXPECT_EQ(vmas[2].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[2].start, 0x606539e2c000);
+    EXPECT_EQ(vmas[2].end, 0x606539e70000);
+    EXPECT_EQ(vmas[2].flags, PROT_READ);
+    EXPECT_EQ(vmas[2].usage.vss, 272);
+    EXPECT_EQ(vmas[2].usage.rss, 184);
+    EXPECT_EQ(vmas[2].usage.pss, 184);
+    EXPECT_EQ(vmas[2].usage.uss, 184);
 
-    // Check Flags
-    EXPECT_EQ(vmas[0].flags, PROT_READ | PROT_EXEC);
-    EXPECT_EQ(vmas[1].flags, PROT_READ | PROT_WRITE);
-    EXPECT_EQ(vmas[2].flags, PROT_READ | PROT_WRITE);
-    EXPECT_EQ(vmas[3].flags, PROT_READ | PROT_EXEC);
-    EXPECT_EQ(vmas[4].flags, PROT_READ | PROT_EXEC);
+    EXPECT_EQ(vmas[3].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[3].start, 0x606539e70000);
+    EXPECT_EQ(vmas[3].end, 0x606539e7b000);
+    EXPECT_EQ(vmas[3].flags, PROT_READ | PROT_WRITE);
+    EXPECT_EQ(vmas[3].usage.vss, 44);
+    EXPECT_EQ(vmas[3].usage.rss, 24);
+    EXPECT_EQ(vmas[3].usage.pss, 24);
+    EXPECT_EQ(vmas[3].usage.uss, 24);
 
-    // Check Shared
-    EXPECT_FALSE(vmas[0].is_shared);
-    EXPECT_FALSE(vmas[1].is_shared);
-    EXPECT_FALSE(vmas[2].is_shared);
-    EXPECT_FALSE(vmas[3].is_shared);
-    EXPECT_FALSE(vmas[4].is_shared);
-
-    // Check Offset
-    EXPECT_EQ(vmas[0].offset, 0x0);
-    EXPECT_EQ(vmas[1].offset, 0x0);
-    EXPECT_EQ(vmas[2].offset, 0x0);
-    EXPECT_EQ(vmas[3].offset, 0x00016000);
-    EXPECT_EQ(vmas[4].offset, 0x001ee000);
-
-    // Check Inode
-    EXPECT_EQ(vmas[0].inode, 0);
-    EXPECT_EQ(vmas[1].inode, 3165);
-    EXPECT_EQ(vmas[2].inode, 0);
-    EXPECT_EQ(vmas[3].inode, 1947);
-    EXPECT_EQ(vmas[4].inode, 1537);
-
-    // Check smaps specific fields
-    ASSERT_EQ(vmas[0].usage.vss, 32768);
-    EXPECT_EQ(vmas[1].usage.vss, 11204);
-    EXPECT_EQ(vmas[2].usage.vss, 16896);
-    EXPECT_EQ(vmas[3].usage.vss, 260);
-    EXPECT_EQ(vmas[4].usage.vss, 6060);
-
-    EXPECT_EQ(vmas[0].usage.rss, 2048);
-    EXPECT_EQ(vmas[1].usage.rss, 11188);
-    EXPECT_EQ(vmas[2].usage.rss, 15272);
-    EXPECT_EQ(vmas[3].usage.rss, 260);
-    EXPECT_EQ(vmas[4].usage.rss, 4132);
-
-    EXPECT_EQ(vmas[0].usage.pss, 113);
-    EXPECT_EQ(vmas[1].usage.pss, 2200);
-    EXPECT_EQ(vmas[2].usage.pss, 15272);
-    EXPECT_EQ(vmas[3].usage.pss, 260);
-    EXPECT_EQ(vmas[4].usage.pss, 1274);
-
-    EXPECT_EQ(vmas[0].usage.uss, 0);
-    EXPECT_EQ(vmas[1].usage.uss, 1660);
-    EXPECT_EQ(vmas[2].usage.uss, 15272);
-    EXPECT_EQ(vmas[3].usage.uss, 260);
-    EXPECT_EQ(vmas[4].usage.uss, 0);
-
-    EXPECT_EQ(vmas[0].usage.private_clean, 0);
-    EXPECT_EQ(vmas[1].usage.private_clean, 0);
-    EXPECT_EQ(vmas[2].usage.private_clean, 0);
-    EXPECT_EQ(vmas[3].usage.private_clean, 260);
-    EXPECT_EQ(vmas[4].usage.private_clean, 0);
-
-    EXPECT_EQ(vmas[0].usage.private_dirty, 0);
-    EXPECT_EQ(vmas[1].usage.private_dirty, 1660);
-    EXPECT_EQ(vmas[2].usage.private_dirty, 15272);
-    EXPECT_EQ(vmas[3].usage.private_dirty, 0);
-    EXPECT_EQ(vmas[4].usage.private_dirty, 0);
-
-    EXPECT_EQ(vmas[0].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[1].usage.shared_clean, 80);
-    EXPECT_EQ(vmas[2].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[3].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[4].usage.shared_clean, 4132);
-
-    EXPECT_EQ(vmas[0].usage.shared_dirty, 2048);
-    EXPECT_EQ(vmas[1].usage.shared_dirty, 9448);
-    EXPECT_EQ(vmas[2].usage.shared_dirty, 0);
-    EXPECT_EQ(vmas[3].usage.shared_dirty, 0);
-    EXPECT_EQ(vmas[4].usage.shared_dirty, 0);
-
-    EXPECT_EQ(vmas[0].usage.swap, 0);
-    EXPECT_EQ(vmas[1].usage.swap, 0);
-    EXPECT_EQ(vmas[2].usage.swap, 0);
-    EXPECT_EQ(vmas[3].usage.swap, 0);
-    EXPECT_EQ(vmas[4].usage.swap, 0);
-
-    EXPECT_EQ(vmas[0].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[1].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[2].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[3].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[4].usage.swap_pss, 0);
-
+    EXPECT_EQ(vmas[4].name, "[anon:.bss]");
+    EXPECT_EQ(vmas[4].start, 0x606539e7b000);
+    EXPECT_EQ(vmas[4].end, 0x606539e81000);
+    EXPECT_EQ(vmas[4].flags, PROT_READ | PROT_WRITE);
+    EXPECT_EQ(vmas[4].usage.vss, 24);
+    EXPECT_EQ(vmas[4].usage.rss, 12);
+    EXPECT_EQ(vmas[4].usage.pss, 12);
+    EXPECT_EQ(vmas[4].usage.uss, 12);
 }
 
 TEST(ProcMemInfo, ForEachVmaFromFile_SmapsTest) {
     // Parse smaps file correctly to make callbacks for each virtual memory area (vma)
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
     ProcMemInfo proc_mem(pid);
 
     std::vector<Vma> vmas;
@@ -541,143 +479,64 @@ TEST(ProcMemInfo, ForEachVmaFromFile_SmapsTest) {
     };
     ASSERT_TRUE(ForEachVmaFromFile(path, collect_vmas));
 
-    // We should get a total of 6 vmas
-    ASSERT_EQ(vmas.size(), 6);
+    // Verify total count matches stashed maps size
+    ASSERT_EQ(vmas.size(), 1112);
 
-    // Expect values to be equal to what we have in testdata1/smaps_short
-    // Check for names
-    EXPECT_EQ(vmas[0].name, "[anon:dalvik-zygote-jit-code-cache]");
-    EXPECT_EQ(vmas[1].name, "/system/framework/x86_64/boot-framework.art");
-    EXPECT_TRUE(vmas[2].name == "[anon:libc_malloc]" || vmas[2].name.starts_with("[anon:scudo:"))
-            << "Unknown map name " << vmas[2].name;
-    EXPECT_EQ(vmas[3].name, "/system/priv-app/SettingsProvider/oat/x86_64/SettingsProvider.odex");
-    EXPECT_EQ(vmas[4].name, "/system/lib64/libhwui.so");
-    EXPECT_EQ(vmas[5].name, "[vsyscall]");
-
-    // Check start address
-    EXPECT_EQ(vmas[0].start, 0x54c00000);
-    EXPECT_EQ(vmas[1].start, 0x701ea000);
-    EXPECT_EQ(vmas[2].start, 0x70074dd8d000);
-    EXPECT_EQ(vmas[3].start, 0x700755a2d000);
-    EXPECT_EQ(vmas[4].start, 0x7007f85b0000);
-    EXPECT_EQ(vmas[5].start, 0xffffffffff600000);
-
-    // Check end address
-    EXPECT_EQ(vmas[0].end, 0x56c00000);
-    EXPECT_EQ(vmas[1].end, 0x70cdb000);
-    EXPECT_EQ(vmas[2].end, 0x70074ee0d000);
-    EXPECT_EQ(vmas[3].end, 0x700755a6e000);
-    EXPECT_EQ(vmas[4].end, 0x7007f8b9b000);
-    EXPECT_EQ(vmas[5].end, 0xffffffffff601000);
-
-    // Check Flags
-    EXPECT_EQ(vmas[0].flags, PROT_READ | PROT_EXEC);
-    EXPECT_EQ(vmas[1].flags, PROT_READ | PROT_WRITE);
-    EXPECT_EQ(vmas[2].flags, PROT_READ | PROT_WRITE);
-    EXPECT_EQ(vmas[3].flags, PROT_READ | PROT_EXEC);
-    EXPECT_EQ(vmas[4].flags, PROT_READ | PROT_EXEC);
-    EXPECT_EQ(vmas[5].flags, PROT_READ | PROT_EXEC);
-
-    // Check Shared
+    // Verify first VMA smaps usage fields
+    EXPECT_EQ(vmas[0].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[0].start, 0x6065394f0000);
+    EXPECT_EQ(vmas[0].end, 0x6065396d3000);
+    EXPECT_EQ(vmas[0].flags, PROT_READ);
     EXPECT_FALSE(vmas[0].is_shared);
-    EXPECT_FALSE(vmas[1].is_shared);
-    EXPECT_FALSE(vmas[2].is_shared);
-    EXPECT_FALSE(vmas[3].is_shared);
-    EXPECT_FALSE(vmas[4].is_shared);
-    EXPECT_FALSE(vmas[5].is_shared);
-
-    // Check Offset
-    EXPECT_EQ(vmas[0].offset, 0x0);
-    EXPECT_EQ(vmas[1].offset, 0x0);
-    EXPECT_EQ(vmas[2].offset, 0x0);
-    EXPECT_EQ(vmas[3].offset, 0x00016000);
-    EXPECT_EQ(vmas[4].offset, 0x001ee000);
-    EXPECT_EQ(vmas[5].offset, 0x0);
-
-    // Check Inode
-    EXPECT_EQ(vmas[0].inode, 0);
-    EXPECT_EQ(vmas[1].inode, 3165);
-    EXPECT_EQ(vmas[2].inode, 0);
-    EXPECT_EQ(vmas[3].inode, 1947);
-    EXPECT_EQ(vmas[4].inode, 1537);
-    EXPECT_EQ(vmas[5].inode, 0);
-
-    // Check smaps specific fields
-    ASSERT_EQ(vmas[0].usage.vss, 32768);
-    EXPECT_EQ(vmas[1].usage.vss, 11204);
-    EXPECT_EQ(vmas[2].usage.vss, 16896);
-    EXPECT_EQ(vmas[3].usage.vss, 260);
-    EXPECT_EQ(vmas[4].usage.vss, 6060);
-    EXPECT_EQ(vmas[5].usage.vss, 4);
-
-    EXPECT_EQ(vmas[0].usage.rss, 2048);
-    EXPECT_EQ(vmas[1].usage.rss, 11188);
-    EXPECT_EQ(vmas[2].usage.rss, 15272);
-    EXPECT_EQ(vmas[3].usage.rss, 260);
-    EXPECT_EQ(vmas[4].usage.rss, 4132);
-    EXPECT_EQ(vmas[5].usage.rss, 0);
-
-    EXPECT_EQ(vmas[0].usage.pss, 113);
-    EXPECT_EQ(vmas[1].usage.pss, 2200);
-    EXPECT_EQ(vmas[2].usage.pss, 15272);
-    EXPECT_EQ(vmas[3].usage.pss, 260);
-    EXPECT_EQ(vmas[4].usage.pss, 1274);
-    EXPECT_EQ(vmas[5].usage.pss, 0);
-
-    EXPECT_EQ(vmas[0].usage.uss, 0);
-    EXPECT_EQ(vmas[1].usage.uss, 1660);
-    EXPECT_EQ(vmas[2].usage.uss, 15272);
-    EXPECT_EQ(vmas[3].usage.uss, 260);
-    EXPECT_EQ(vmas[4].usage.uss, 0);
-    EXPECT_EQ(vmas[5].usage.uss, 0);
-
-    EXPECT_EQ(vmas[0].usage.private_clean, 0);
-    EXPECT_EQ(vmas[1].usage.private_clean, 0);
-    EXPECT_EQ(vmas[2].usage.private_clean, 0);
-    EXPECT_EQ(vmas[3].usage.private_clean, 260);
-    EXPECT_EQ(vmas[4].usage.private_clean, 0);
-    EXPECT_EQ(vmas[5].usage.private_clean, 0);
-
+    EXPECT_EQ(vmas[0].offset, 0);
+    EXPECT_EQ(vmas[0].inode, 13580439);
+    EXPECT_EQ(vmas[0].usage.vss, 1932);
+    EXPECT_EQ(vmas[0].usage.rss, 388);
+    EXPECT_EQ(vmas[0].usage.pss, 388);
+    EXPECT_EQ(vmas[0].usage.uss, 388);
+    EXPECT_EQ(vmas[0].usage.private_clean, 388);
     EXPECT_EQ(vmas[0].usage.private_dirty, 0);
-    EXPECT_EQ(vmas[1].usage.private_dirty, 1660);
-    EXPECT_EQ(vmas[2].usage.private_dirty, 15272);
-    EXPECT_EQ(vmas[3].usage.private_dirty, 0);
-    EXPECT_EQ(vmas[4].usage.private_dirty, 0);
-    EXPECT_EQ(vmas[5].usage.private_dirty, 0);
-
     EXPECT_EQ(vmas[0].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[1].usage.shared_clean, 80);
-    EXPECT_EQ(vmas[2].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[3].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[4].usage.shared_clean, 4132);
-    EXPECT_EQ(vmas[5].usage.shared_clean, 0);
-
-    EXPECT_EQ(vmas[0].usage.shared_dirty, 2048);
-    EXPECT_EQ(vmas[1].usage.shared_dirty, 9448);
-    EXPECT_EQ(vmas[2].usage.shared_dirty, 0);
-    EXPECT_EQ(vmas[3].usage.shared_dirty, 0);
-    EXPECT_EQ(vmas[4].usage.shared_dirty, 0);
-    EXPECT_EQ(vmas[5].usage.shared_dirty, 0);
-
+    EXPECT_EQ(vmas[0].usage.shared_dirty, 0);
     EXPECT_EQ(vmas[0].usage.swap, 0);
-    EXPECT_EQ(vmas[1].usage.swap, 0);
-    EXPECT_EQ(vmas[2].usage.swap, 0);
-    EXPECT_EQ(vmas[3].usage.swap, 0);
-    EXPECT_EQ(vmas[4].usage.swap, 0);
-    EXPECT_EQ(vmas[5].usage.swap, 0);
-
     EXPECT_EQ(vmas[0].usage.swap_pss, 0);
+    EXPECT_EQ(vmas[0].usage.anon_huge_pages, 0);
+    EXPECT_EQ(vmas[0].usage.shmem_pmd_mapped, 0);
+    EXPECT_EQ(vmas[0].usage.file_pmd_mapped, 0);
+    EXPECT_EQ(vmas[0].usage.shared_hugetlb, 0);
+    EXPECT_EQ(vmas[0].usage.private_hugetlb, 0);
+
+    // Verify second VMA smaps usage fields
+    EXPECT_EQ(vmas[1].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[1].usage.vss, 7508);
+    EXPECT_EQ(vmas[1].usage.rss, 3016);
+    EXPECT_EQ(vmas[1].usage.pss, 3016);
+    EXPECT_EQ(vmas[1].usage.uss, 3016);
+    EXPECT_EQ(vmas[1].usage.private_clean, 3016);
+    EXPECT_EQ(vmas[1].usage.private_dirty, 0);
+    EXPECT_EQ(vmas[1].usage.shared_clean, 0);
+    EXPECT_EQ(vmas[1].usage.shared_dirty, 0);
+    EXPECT_EQ(vmas[1].usage.swap, 0);
     EXPECT_EQ(vmas[1].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[2].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[3].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[4].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[5].usage.swap_pss, 0);
+
+    // Verify third VMA smaps usage fields
+    EXPECT_EQ(vmas[2].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[2].usage.vss, 272);
+    EXPECT_EQ(vmas[2].usage.rss, 184);
+    EXPECT_EQ(vmas[2].usage.pss, 184);
+    EXPECT_EQ(vmas[2].usage.uss, 184);
+    EXPECT_EQ(vmas[2].usage.private_clean, 8);
+    EXPECT_EQ(vmas[2].usage.private_dirty, 176);
+    EXPECT_EQ(vmas[2].usage.shared_clean, 0);
+    EXPECT_EQ(vmas[2].usage.shared_dirty, 0);
+    EXPECT_EQ(vmas[2].usage.swap, 88);
+    EXPECT_EQ(vmas[2].usage.swap_pss, 88);
 }
 
 TEST(ProcMemInfo, ForEachVmaFromFile_MapsTest) {
     // Parse maps file correctly to make callbacks for each virtual memory area (vma)
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/maps_short", exec_dir.c_str());
+    std::string path = ::android::base::StringPrintf("%s/testdata/proc/651/maps", exec_dir.c_str());
     ProcMemInfo proc_mem(pid);
 
     std::vector<Vma> vmas;
@@ -687,66 +546,36 @@ TEST(ProcMemInfo, ForEachVmaFromFile_MapsTest) {
     };
     ASSERT_TRUE(ForEachVmaFromFile(path, collect_vmas, false));
 
-    // We should get a total of 6 vmas
-    ASSERT_EQ(vmas.size(), 6);
+    // Verify total count matches stashed maps size
+    ASSERT_EQ(vmas.size(), 1112);
 
-    // Expect values to be equal to what we have in testdata1/maps_short
-    // Check for names
-    EXPECT_EQ(vmas[0].name, "[anon:dalvik-zygote-jit-code-cache]");
-    EXPECT_EQ(vmas[1].name, "/system/framework/x86_64/boot-framework.art");
-    EXPECT_TRUE(vmas[2].name == "[anon:libc_malloc]" || vmas[2].name.starts_with("[anon:scudo:"))
-            << "Unknown map name " << vmas[2].name;
-    EXPECT_EQ(vmas[3].name, "/system/priv-app/SettingsProvider/oat/x86_64/SettingsProvider.odex");
-    EXPECT_EQ(vmas[4].name, "/system/lib64/libhwui.so");
-    EXPECT_EQ(vmas[5].name, "[vsyscall]");
-
-    // Check start address
-    EXPECT_EQ(vmas[0].start, 0x54c00000);
-    EXPECT_EQ(vmas[1].start, 0x701ea000);
-    EXPECT_EQ(vmas[2].start, 0x70074dd8d000);
-    EXPECT_EQ(vmas[3].start, 0x700755a2d000);
-    EXPECT_EQ(vmas[4].start, 0x7007f85b0000);
-    EXPECT_EQ(vmas[5].start, 0xffffffffff600000);
-
-    // Check end address
-    EXPECT_EQ(vmas[0].end, 0x56c00000);
-    EXPECT_EQ(vmas[1].end, 0x70cdb000);
-    EXPECT_EQ(vmas[2].end, 0x70074ee0d000);
-    EXPECT_EQ(vmas[3].end, 0x700755a6e000);
-    EXPECT_EQ(vmas[4].end, 0x7007f8b9b000);
-    EXPECT_EQ(vmas[5].end, 0xffffffffff601000);
-
-    // Check Flags
-    EXPECT_EQ(vmas[0].flags, PROT_READ | PROT_EXEC);
-    EXPECT_EQ(vmas[1].flags, PROT_READ | PROT_WRITE);
-    EXPECT_EQ(vmas[2].flags, PROT_READ | PROT_WRITE);
-    EXPECT_EQ(vmas[3].flags, PROT_READ | PROT_EXEC);
-    EXPECT_EQ(vmas[4].flags, PROT_READ | PROT_EXEC);
-    EXPECT_EQ(vmas[5].flags, PROT_READ | PROT_EXEC);
-
-    // Check Shared
+    // Verify first VMA (surfaceflinger binary, read-only)
+    EXPECT_EQ(vmas[0].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[0].start, 0x6065394f0000);
+    EXPECT_EQ(vmas[0].end, 0x6065396d3000);
+    EXPECT_EQ(vmas[0].flags, PROT_READ);
     EXPECT_FALSE(vmas[0].is_shared);
-    EXPECT_FALSE(vmas[1].is_shared);
-    EXPECT_FALSE(vmas[2].is_shared);
-    EXPECT_FALSE(vmas[3].is_shared);
-    EXPECT_FALSE(vmas[4].is_shared);
-    EXPECT_FALSE(vmas[5].is_shared);
-
-    // Check Offset
     EXPECT_EQ(vmas[0].offset, 0x0);
-    EXPECT_EQ(vmas[1].offset, 0x0);
-    EXPECT_EQ(vmas[2].offset, 0x0);
-    EXPECT_EQ(vmas[3].offset, 0x00016000);
-    EXPECT_EQ(vmas[4].offset, 0x001ee000);
-    EXPECT_EQ(vmas[5].offset, 0x0);
+    EXPECT_EQ(vmas[0].inode, 13580439);
 
-    // Check Inode
-    EXPECT_EQ(vmas[0].inode, 0);
-    EXPECT_EQ(vmas[1].inode, 3165);
-    EXPECT_EQ(vmas[2].inode, 0);
-    EXPECT_EQ(vmas[3].inode, 1947);
-    EXPECT_EQ(vmas[4].inode, 1537);
-    EXPECT_EQ(vmas[5].inode, 0);
+    // Verify second VMA (surfaceflinger binary, executable)
+    EXPECT_EQ(vmas[1].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[1].start, 0x6065396d4000);
+    EXPECT_EQ(vmas[1].end, 0x606539e29000);
+    EXPECT_EQ(vmas[1].flags, PROT_READ | PROT_EXEC);
+    EXPECT_FALSE(vmas[1].is_shared);
+    EXPECT_EQ(vmas[1].offset, 0x1e4000);
+    EXPECT_EQ(vmas[1].inode, 13580439);
+
+    // Verify a shared VMA (renderD128 driver mapping, shared). We select VMA index 5
+    // because it is the first shared mapping in the mock maps file.
+    EXPECT_EQ(vmas[5].name, "/dev/dri/renderD128");
+    EXPECT_EQ(vmas[5].start, 0x7a1dd48dc000);
+    EXPECT_EQ(vmas[5].end, 0x7a1dd4c9c000);
+    EXPECT_EQ(vmas[5].flags, PROT_READ | PROT_WRITE);
+    EXPECT_TRUE(vmas[5].is_shared);
+    EXPECT_EQ(vmas[5].offset, 0x103904000);
+    EXPECT_EQ(vmas[5].inode, 1072);
 }
 
 TEST(ProcMemInfo, SmapsReturnTest) {
@@ -758,101 +587,82 @@ TEST(ProcMemInfo, SmapsReturnTest) {
 
 TEST(ProcMemInfo, SmapsTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
     ProcMemInfo proc_mem(pid);
     auto vmas = proc_mem.Smaps(path);
 
     ASSERT_FALSE(vmas.empty());
-    // We should get a total of 5 vmas ([vsyscall] is excluded)
-    ASSERT_EQ(vmas.size(), 5);
+    // We should get a total of 1111 vmas ([vsyscall] is excluded from Smaps())
+    ASSERT_EQ(vmas.size(), 1111);
 
-    // Expect values to be equal to what we have in testdata1/smaps_short
-    // Check for sizes first
-    ASSERT_EQ(vmas[0].usage.vss, 32768);
-    EXPECT_EQ(vmas[1].usage.vss, 11204);
-    EXPECT_EQ(vmas[2].usage.vss, 16896);
-    EXPECT_EQ(vmas[3].usage.vss, 260);
-    EXPECT_EQ(vmas[4].usage.vss, 6060);
-
-    // Check for names
-    EXPECT_EQ(vmas[0].name, "[anon:dalvik-zygote-jit-code-cache]");
-    EXPECT_EQ(vmas[1].name, "/system/framework/x86_64/boot-framework.art");
-    EXPECT_TRUE(vmas[2].name == "[anon:libc_malloc]" || vmas[2].name.starts_with("[anon:scudo:"))
-            << "Unknown map name " << vmas[2].name;
-    EXPECT_EQ(vmas[3].name, "/system/priv-app/SettingsProvider/oat/x86_64/SettingsProvider.odex");
-    EXPECT_EQ(vmas[4].name, "/system/lib64/libhwui.so");
-
-    EXPECT_EQ(vmas[0].usage.rss, 2048);
-    EXPECT_EQ(vmas[1].usage.rss, 11188);
-    EXPECT_EQ(vmas[2].usage.rss, 15272);
-    EXPECT_EQ(vmas[3].usage.rss, 260);
-    EXPECT_EQ(vmas[4].usage.rss, 4132);
-
-    EXPECT_EQ(vmas[0].usage.pss, 113);
-    EXPECT_EQ(vmas[1].usage.pss, 2200);
-    EXPECT_EQ(vmas[2].usage.pss, 15272);
-    EXPECT_EQ(vmas[3].usage.pss, 260);
-    EXPECT_EQ(vmas[4].usage.pss, 1274);
-
-    EXPECT_EQ(vmas[0].usage.uss, 0);
-    EXPECT_EQ(vmas[1].usage.uss, 1660);
-    EXPECT_EQ(vmas[2].usage.uss, 15272);
-    EXPECT_EQ(vmas[3].usage.uss, 260);
-    EXPECT_EQ(vmas[4].usage.uss, 0);
-
-    EXPECT_EQ(vmas[0].usage.private_clean, 0);
-    EXPECT_EQ(vmas[1].usage.private_clean, 0);
-    EXPECT_EQ(vmas[2].usage.private_clean, 0);
-    EXPECT_EQ(vmas[3].usage.private_clean, 260);
-    EXPECT_EQ(vmas[4].usage.private_clean, 0);
-
+    // Verify first 4 VMAs usage fields
+    EXPECT_EQ(vmas[0].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[0].usage.vss, 1932);
+    EXPECT_EQ(vmas[0].usage.rss, 388);
+    EXPECT_EQ(vmas[0].usage.pss, 388);
+    EXPECT_EQ(vmas[0].usage.uss, 388);
+    EXPECT_EQ(vmas[0].usage.private_clean, 388);
     EXPECT_EQ(vmas[0].usage.private_dirty, 0);
-    EXPECT_EQ(vmas[1].usage.private_dirty, 1660);
-    EXPECT_EQ(vmas[2].usage.private_dirty, 15272);
-    EXPECT_EQ(vmas[3].usage.private_dirty, 0);
-    EXPECT_EQ(vmas[4].usage.private_dirty, 0);
-
     EXPECT_EQ(vmas[0].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[1].usage.shared_clean, 80);
-    EXPECT_EQ(vmas[2].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[3].usage.shared_clean, 0);
-    EXPECT_EQ(vmas[4].usage.shared_clean, 4132);
-
-    EXPECT_EQ(vmas[0].usage.shared_dirty, 2048);
-    EXPECT_EQ(vmas[1].usage.shared_dirty, 9448);
-    EXPECT_EQ(vmas[2].usage.shared_dirty, 0);
-    EXPECT_EQ(vmas[3].usage.shared_dirty, 0);
-    EXPECT_EQ(vmas[4].usage.shared_dirty, 0);
-
+    EXPECT_EQ(vmas[0].usage.shared_dirty, 0);
     EXPECT_EQ(vmas[0].usage.swap, 0);
-    EXPECT_EQ(vmas[1].usage.swap, 0);
-    EXPECT_EQ(vmas[2].usage.swap, 0);
-    EXPECT_EQ(vmas[3].usage.swap, 0);
-    EXPECT_EQ(vmas[4].usage.swap, 0);
-
     EXPECT_EQ(vmas[0].usage.swap_pss, 0);
+
+    EXPECT_EQ(vmas[1].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[1].usage.vss, 7508);
+    EXPECT_EQ(vmas[1].usage.rss, 3016);
+    EXPECT_EQ(vmas[1].usage.pss, 3016);
+    EXPECT_EQ(vmas[1].usage.uss, 3016);
+    EXPECT_EQ(vmas[1].usage.private_clean, 3016);
+    EXPECT_EQ(vmas[1].usage.private_dirty, 0);
+    EXPECT_EQ(vmas[1].usage.shared_clean, 0);
+    EXPECT_EQ(vmas[1].usage.shared_dirty, 0);
+    EXPECT_EQ(vmas[1].usage.swap, 0);
     EXPECT_EQ(vmas[1].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[2].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[3].usage.swap_pss, 0);
-    EXPECT_EQ(vmas[4].usage.swap_pss, 0);
+
+    EXPECT_EQ(vmas[2].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[2].usage.vss, 272);
+    EXPECT_EQ(vmas[2].usage.rss, 184);
+    EXPECT_EQ(vmas[2].usage.pss, 184);
+    EXPECT_EQ(vmas[2].usage.uss, 184);
+    EXPECT_EQ(vmas[2].usage.private_clean, 8);
+    EXPECT_EQ(vmas[2].usage.private_dirty, 176);
+    EXPECT_EQ(vmas[2].usage.shared_clean, 0);
+    EXPECT_EQ(vmas[2].usage.shared_dirty, 0);
+    EXPECT_EQ(vmas[2].usage.swap, 88);
+    EXPECT_EQ(vmas[2].usage.swap_pss, 88);
+
+    EXPECT_EQ(vmas[3].name, "/system/bin/surfaceflinger");
+    EXPECT_EQ(vmas[3].usage.vss, 44);
+    EXPECT_EQ(vmas[3].usage.rss, 24);
+    EXPECT_EQ(vmas[3].usage.pss, 24);
+    EXPECT_EQ(vmas[3].usage.uss, 24);
+    EXPECT_EQ(vmas[3].usage.private_clean, 0);
+    EXPECT_EQ(vmas[3].usage.private_dirty, 24);
+    EXPECT_EQ(vmas[3].usage.shared_clean, 0);
+    EXPECT_EQ(vmas[3].usage.shared_dirty, 0);
+    EXPECT_EQ(vmas[3].usage.swap, 20);
+    EXPECT_EQ(vmas[3].usage.swap_pss, 20);
 }
 
 TEST(ProcMemInfo, SmapsPopulatesUsageTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
     ProcMemInfo proc_mem(pid);
     auto vmas = proc_mem.Smaps(path, true);
 
-    // Expect values to be equal to sums of usage in testdata1/smaps_short.
-    EXPECT_EQ(proc_mem.Usage().vss, 67188);
-    EXPECT_EQ(proc_mem.Usage().rss, 32900);
-    EXPECT_EQ(proc_mem.Usage().pss, 19119);
-    EXPECT_EQ(proc_mem.Usage().uss, 17192);
-    EXPECT_EQ(proc_mem.Usage().private_clean, 260);
-    EXPECT_EQ(proc_mem.Usage().private_dirty, 16932);
-    EXPECT_EQ(proc_mem.Usage().shared_clean, 4212);
-    EXPECT_EQ(proc_mem.Usage().shared_dirty, 11496);
-    EXPECT_EQ(proc_mem.Usage().swap, 0);
+    // Expect values to be equal to sums of usage in testdata/proc/651/smaps
+    EXPECT_EQ(proc_mem.Usage().vss, 11342964);
+    EXPECT_EQ(proc_mem.Usage().rss, 29896);
+    EXPECT_EQ(proc_mem.Usage().pss, 11545);
+    EXPECT_EQ(proc_mem.Usage().uss, 9348);
+    EXPECT_EQ(proc_mem.Usage().private_clean, 3628);
+    EXPECT_EQ(proc_mem.Usage().private_dirty, 5720);
+    EXPECT_EQ(proc_mem.Usage().shared_clean, 20184);
+    EXPECT_EQ(proc_mem.Usage().shared_dirty, 364);
+    EXPECT_EQ(proc_mem.Usage().swap, 11208);
     EXPECT_EQ(proc_mem.Usage().swap_pss, 0);
 }
 
@@ -969,11 +779,13 @@ TEST(ProcMemInfo, SmapsSwapOffsetCollectionTest) {
 // Verifies Smaps early return when maps_ is already populated.
 TEST(ProcMemInfo, SmapsEarlyReturnTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
     ProcMemInfo proc_mem(pid);
-    auto vmas1 = proc_mem.Smaps(path);
-    auto vmas2 = proc_mem.Smaps(path);
-    EXPECT_EQ(vmas1.size(), vmas2.size());
+    const auto& vmas1 = proc_mem.Smaps(path);
+    ASSERT_FALSE(vmas1.empty());
+    const auto& vmas2 = proc_mem.Smaps(path);
+    EXPECT_EQ(&vmas1, &vmas2);
 }
 
 // Verifies ForEachExistingVma error paths.
@@ -982,7 +794,8 @@ TEST(ProcMemInfo, ForEachExistingVmaErrorTest) {
     EXPECT_FALSE(proc_mem.ForEachExistingVma([](Vma&) { return true; }));
 
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
     // Ensure that maps_ is not empty before testing ForEachExistingVma() early abort,
     // as ForEachExistingVma() fails immediately if maps_ is empty.
     const auto& vmas = proc_mem.Smaps(path);
@@ -1027,9 +840,9 @@ TEST(ProcMemInfo, InvalidPidErrorTest) {
 TEST(ProcMemInfo, ForEachVmaFromFileErrorTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string smaps_path =
-            ::android::base::StringPrintf("%s/testdata1/smaps_short", exec_dir.c_str());
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
     std::string maps_path =
-            ::android::base::StringPrintf("%s/testdata1/maps_short", exec_dir.c_str());
+            ::android::base::StringPrintf("%s/testdata/proc/651/maps", exec_dir.c_str());
 
     // Verify that the files open and parse successfully with a callback that returns true,
     // ensuring that the subsequent EXPECT_FALSE failures are strictly caused by the callback
