@@ -19,6 +19,7 @@
 
 #include <filesystem>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include <meminfo/sysmeminfo.h>
@@ -364,23 +365,39 @@ TEST(SysMemInfo, TestVmallocInfoAll) {
     EXPECT_EQ(ReadVmallocInfo(file.c_str()), 7 * getpagesize());
 }
 
-TEST(SysMemInfo, TestReadGpuTotalUsageKb) {
+class GpuMemTest : public ::testing::Test {
+  protected:
+    void SetUp() override {
+        if (android::base::GetIntProperty("ro.vendor.api_level", 0) < __ANDROID_API_S__) {
+            GTEST_SKIP() << "Skipping: Vendor API level is below S";
+        }
+        // NOTE: The GPU memory tests require kernel version >= 5.4 to run successfully,
+        // as BPF total map support is missing on older kernels.
+    }
+};
+
+TEST_F(GpuMemTest, TestReadGpuTotalUsageKb) {
     uint64_t size;
-
-    if (android::base::GetIntProperty("ro.vendor.api_level", 0) < __ANDROID_API_S__) {
-        GTEST_SKIP();
-    }
-
-    KernelVersion min_kernel_version = KernelVersion(5, 4, 0);
-    KernelVersion kernel_version = VintfObject::GetInstance()
-                                           ->getRuntimeInfo(RuntimeInfo::FetchFlag::CPU_VERSION)
-                                           ->kernelVersion();
-    if (kernel_version < min_kernel_version) {
-        GTEST_SKIP();
-    }
-
     ASSERT_TRUE(ReadGpuTotalUsageKb(&size));
     EXPECT_TRUE(size >= 0);
+}
+
+TEST_F(GpuMemTest, TestReadPerProcessGpuMem) {
+    std::unordered_map<uint32_t, uint64_t> out;
+    ASSERT_TRUE(ReadPerProcessGpuMem(&out));
+}
+
+TEST_F(GpuMemTest, TestReadPerProcessGpuMemNullptr) {
+    ASSERT_FALSE(ReadPerProcessGpuMem(nullptr));
+}
+
+TEST_F(GpuMemTest, TestReadProcessGpuUsageKb) {
+    uint64_t size;
+    ASSERT_TRUE(ReadProcessGpuUsageKb(0, 0, &size));
+}
+
+TEST_F(GpuMemTest, TestReadProcessGpuUsageKbNullptr) {
+    ASSERT_TRUE(ReadProcessGpuUsageKb(0, 0, nullptr));
 }
 
 class CmaSysfsStats : public ::testing::Test {
