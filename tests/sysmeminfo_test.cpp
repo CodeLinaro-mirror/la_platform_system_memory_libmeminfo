@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include <android/api-level.h>
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -566,4 +567,36 @@ TEST(SysMemInfo, TestReadSlabInfoOnlyHeader) {
     std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
     // Verifies that a file with only a header fails gracefully when trying to read the second line.
     ASSERT_FALSE(ReadSlabInfo(&slab_cache_stats, file));
+}
+
+// Verifies the ReadMemInfo overload that outputs to a std::vector of uint64_t.
+TEST(SysMemInfo, TestReadMemInfoVectorOverload) {
+    std::string meminfo = R"meminfo(MemTotal:        3019740 kB
+MemFree:         1809728 kB
+)meminfo";
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(meminfo, tf.fd));
+
+    SysMemInfo mi;
+    std::vector<uint64_t> mem;
+    ASSERT_TRUE(mi.ReadMemInfo(&mem, tf.path));
+
+    // Verify that the vector size matches default tags size and correct values are loaded
+    ASSERT_EQ(mem.size(), SysMemInfo::kDefaultSysMemInfoTags.size());
+    EXPECT_EQ(mem[MEMINFO_TOTAL], 3019740);
+    EXPECT_EQ(mem[MEMINFO_FREE], 1809728);
+}
+
+// Verifies the SysMemInfo::ReadVmallocInfo member function.
+TEST(SysMemInfo, TestReadVmallocInfoMember) {
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string original_procfs = get_procfs_dir();
+    set_procfs_dir(exec_dir + "/testdata/proc");
+
+    SysMemInfo mi;
+    uint64_t vmalloc_used = mi.ReadVmallocInfo();
+    EXPECT_EQ(vmalloc_used, 103292928);
+
+    set_procfs_dir(original_procfs);
 }
