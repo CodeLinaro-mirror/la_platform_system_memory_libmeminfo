@@ -627,3 +627,33 @@ TEST(SysMemInfo, TestReadMemInfoMalformedLine) {
     // Parsing a matched tag with a non-numeric value should fail early and return false
     ASSERT_FALSE(mi.ReadMemInfo(tf.path));
 }
+
+// Verifies that Zram discovery fails gracefully when both memory status files are missing.
+TEST(SysMemInfo, TestMemZramDeviceMissingStatusFiles) {
+    TemporaryDir td;
+    SysMemInfo mi;
+    // Directory contains neither mm_stat nor mem_used_total, should return 0
+    EXPECT_EQ(mi.mem_zram_kb(td.path), 0);
+}
+
+// Verifies that Zram discovery fails gracefully when mm_stat is malformed.
+TEST(SysMemInfo, TestMemZramDeviceMalformedMmStat) {
+    TemporaryDir td;
+    std::string mm_stat_path = std::string(td.path) + "/mm_stat";
+    // mm_stat has only 2 values instead of 3, parsing should fail
+    ASSERT_TRUE(::android::base::WriteStringToFile("100 200", mm_stat_path));
+
+    SysMemInfo mi;
+    EXPECT_EQ(mi.mem_zram_kb(td.path), 0);
+}
+
+// Verifies that Zram discovery fails gracefully when mem_used_total is malformed/overflows.
+TEST(SysMemInfo, TestMemZramDeviceMalformedMemUsedTotal) {
+    TemporaryDir td;
+    std::string mem_used_total_path = std::string(td.path) + "/mem_used_total";
+    // mem_used_total contains a malformed value, causing parsing to return 0
+    ASSERT_TRUE(::android::base::WriteStringToFile("invalid_value", mem_used_total_path));
+
+    SysMemInfo mi;
+    EXPECT_EQ(mi.mem_zram_kb(td.path), 0);
+}
