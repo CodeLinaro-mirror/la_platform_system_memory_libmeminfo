@@ -600,3 +600,30 @@ TEST(SysMemInfo, TestReadVmallocInfoMember) {
 
     set_procfs_dir(original_procfs);
 }
+
+// Verifies that ReadMemInfo fails gracefully when given a nonexistent path.
+TEST(SysMemInfo, TestReadMemInfoInvalidPath) {
+    SysMemInfo mi;
+    // Passing a nonexistent path should return false
+    ASSERT_FALSE(mi.ReadMemInfo("/nonexistent/path"));
+}
+
+// Verifies that ReadMemInfo fails gracefully when trying to read a directory path.
+TEST(SysMemInfo, TestReadMemInfoDirectoryPath) {
+    SysMemInfo mi;
+    // Reading from a directory path should cause read() to return -1, returning false gracefully
+    ASSERT_FALSE(mi.ReadMemInfo("/proc"));
+}
+
+// Verifies that ReadMemInfo fails gracefully when a matched tag contains malformed/unparseable
+// values.
+TEST(SysMemInfo, TestReadMemInfoMalformedLine) {
+    std::string meminfo = "MemTotal:   invalid_value kB\n";
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(meminfo, tf.fd));
+
+    SysMemInfo mi;
+    // Parsing a matched tag with a non-numeric value should fail early and return false
+    ASSERT_FALSE(mi.ReadMemInfo(tf.path));
+}
