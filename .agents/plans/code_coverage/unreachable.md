@@ -134,3 +134,33 @@ present in all Android common kernels (4.14+).
   entirely.
 - Since all Android test environments (including Cuttlefish) run on modern
   kernels where `smaps_rollup` is built-in, this access check never fails.
+
+---
+
+# Unreachable Code Documentation: `sysmeminfo.cpp`
+
+This section provides technical justification for the remaining uncovered lines in `system/memory/libmeminfo/sysmeminfo.cpp` following comprehensive unit testing.
+
+## Detailed Analysis
+
+### 1. `SysMemInfo::mem_zram_kb` `/sys/block` opendir Failure
+```cpp
+164:     std::unique_ptr<DIR, decltype(&closedir)> dir(opendir("/sys/block"), closedir);
+165:     if (!dir) {
+166:         return 0;
+167:     }
+```
+**Justification**: `/sys/block` is a mandatory sysfs directory populated by the Linux kernel containing block device nodes and properties. It is guaranteed to exist and be readable by all standard processes on Android target kernels. Triggering `opendir` failure requires extreme system-level resource exhaustion (e.g. file descriptor exhaustion `EMFILE`/`ENFILE`) or unmounting sysfs entirely, neither of which are hermetic or testable.
+
+### 2. `SysMemInfo::ReadMemInfo` tag-mapped overload invalid tag handling
+```cpp
+82:         if (it == tags + ntags) {
+83:             LOG(ERROR) << "Tried to store invalid tag: " << tag;
+84:             return;
+85:         }
+```
+**Justification**: This is a strict defensive check inside the internal mapped callback overload of `ReadMemInfo`. Because the parser only matches tags that are strictly supplied by the static array `SysMemInfo::kDefaultSysMemInfoTags` during string matching (`strncmp`), it is structurally impossible for an invalid tag to bypass the parser and execute this callback block.
+
+### 3. Defensive Checks on Pointer and Path parameters
+- Passing `nullptr` as a parameter to functions like `ReadPerProcessGpuMem` or `ReadProcessGpuUsageKb` is safely caught by early validation returns. While we added test cases to verify the `nullptr` failure returns, other internal helper validations and warning log paths remain uncovered.
+- File descriptor and directory verification blocks (e.g., in global CMA, Zram, and SlabInfo helpers) are robustly covered, with only highly transient system/I/O state failures (such as mid-execution directory deletion or file access revocation) remaining uncovered.
