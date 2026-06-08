@@ -91,3 +91,19 @@ TEST(PageAcct, TestPageIdleTracking) {
         EXPECT_EQ(status, -EOPNOTSUPP);
     }
 }
+
+// Verifies that PageFlags and PageMapCount fail gracefully with an invalid/out-of-bounds PFN.
+TEST(PageAcct, TestPageAcctInvalidPfn) {
+    if (getuid() != 0) {
+        GTEST_SKIP() << "Test requires root permissions";
+    }
+    if (is_page_size_emulated()) {
+        GTEST_SKIP() << "Page size emulation skips direct physical page reads";
+    }
+
+    uint64_t flags = 0;
+    ASSERT_FALSE(PageAcct::Instance().PageFlags(0xffffffffffffffffULL, &flags));
+
+    uint64_t mapcount = 0;
+    ASSERT_FALSE(PageAcct::Instance().PageMapCount(0xffffffffffffffffULL, &mapcount));
+}
