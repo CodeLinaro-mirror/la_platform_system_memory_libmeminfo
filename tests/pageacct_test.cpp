@@ -60,3 +60,22 @@ TEST(PageAcct, TestPageAcctNullptrHandling) {
     ASSERT_FALSE(PageAcct::Instance().PageFlags(0, nullptr));
     ASSERT_FALSE(PageAcct::Instance().PageMapCount(0, nullptr));
 }
+
+// Verifies public bitwise helpers page_present, page_swapped, and page_pfn.
+TEST(PageAcct, TestPublicHelpers) {
+    // Pagemap present bit is Bit 63.
+    uint64_t present_val = 1ULL << 63;
+    EXPECT_TRUE(page_present(present_val));
+    EXPECT_FALSE(page_swapped(present_val));
+
+    // Pagemap swapped bit is Bit 62.
+    uint64_t swapped_val = 1ULL << 62;
+    EXPECT_FALSE(page_present(swapped_val));
+    EXPECT_TRUE(page_swapped(swapped_val));
+
+    // PFN occupies bits 0-54.
+    uint64_t pfn_val = 0x12345678ULL;
+    uint64_t present_with_pfn = present_val | pfn_val;
+    EXPECT_TRUE(page_present(present_with_pfn));
+    EXPECT_EQ(page_pfn(present_with_pfn), pfn_val);
+}
