@@ -434,6 +434,13 @@ TEST_F(CmaSysfsStats, TestReadKernelCmaUsageKb) {
     ASSERT_EQ(size, (4 * getpagesize()) / 1024);
 }
 
+TEST(SysMemInfo, TestReadKernelCmaUsageKbDefault) {
+    uint64_t size = 0;
+    // Call to verify it completes successfully (passes or fails based on kernel
+    // features, doesn't crash).
+    ReadKernelCmaUsageKb(&size);
+}
+
 class DmabufHeapStats : public ::testing::Test {
   public:
     virtual void SetUp() {
@@ -477,6 +484,11 @@ TEST_F(DmabufHeapStats, TestDmabufHeapTotalExportedKb) {
     ASSERT_EQ(size, 20);
 }
 
+TEST(SysMemInfo, TestReadDmabufHeapTotalExportedKbDefault) {
+    uint64_t size = 0;
+    EXPECT_TRUE(ReadDmabufHeapTotalExportedKb(&size));
+}
+
 TEST(SysMemInfo, TestReadDmaBufHeapPoolsSizeKb) {
     std::string total_pools_kb = R"total_pools_kb(416)total_pools_kb";
     uint64_t size;
@@ -488,6 +500,11 @@ TEST(SysMemInfo, TestReadDmaBufHeapPoolsSizeKb) {
 
     ASSERT_TRUE(ReadDmabufHeapPoolsSizeKb(&size, file));
     EXPECT_EQ(size, 416);
+}
+
+TEST(SysMemInfo, TestReadSlabInfoDefault) {
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+    EXPECT_TRUE(ReadSlabInfo(&slab_cache_stats));
 }
 
 TEST(SysMemInfo, TestReadSlabInfo) {
