@@ -27,12 +27,13 @@
 #include <meminfo/pageacct.h>
 #include <meminfo/procmeminfo.h>
 #include <meminfo/sysmeminfo.h>
+#include <meminfo_private.h>
+#include <smapinfo.h>
 
 #include <android-base/file.h>
 #include <android-base/stringprintf.h>
 
 using namespace android::meminfo;
-
 
 static const pid_t pid = getpid();
 
@@ -725,8 +726,6 @@ TEST(ProcMemInfo, ParseSizeToBytes_Invalid) {
     EXPECT_EQ(std::nullopt, ParseSizeToBytes("0200MB"));
 }
 
-
-
 // Verifies ProcMemInfo::SmapsOrRollup member function on a live process.
 TEST(ProcMemInfo, SmapsOrRollupMemberTest) {
     ProcMemInfo proc_mem(pid);
@@ -898,4 +897,30 @@ TEST(ProcMemInfo, PageMapPreadErrorTest) {
     // PageMap (which reads pagemap) for it should fail.
     Vma invalid_vma = {0x7fffffffffff0000, 0x7fffffffffff1000, 0, 0, "", 0, false};
     EXPECT_FALSE(proc_mem.PageMap(invalid_vma, &pagemap));
+}
+
+// Verifies ProcMemInfo::GetUsageStats fails gracefully when pagemap cannot be opened.
+TEST(ProcMemInfo, GetUsageStatsPagemapErrorTest) {
+    ProcMemInfo proc_mem(-1);
+    EXPECT_FALSE(proc_mem.GetUsageStats(false));
+}
+
+// Verifies GetFormat helper returns correct format enum.
+TEST(ProcMemInfo, GetFormatTest) {
+    EXPECT_EQ(android::smapinfo::Format::JSON, GetFormat("json"));
+    EXPECT_EQ(android::smapinfo::Format::CSV, GetFormat("csv"));
+    EXPECT_EQ(android::smapinfo::Format::RAW, GetFormat("raw"));
+    EXPECT_EQ(android::smapinfo::Format::INVALID, GetFormat("invalid"));
+}
+
+// Verifies EscapeCsvString helper correctly escapes quotes and wraps in quotes.
+TEST(ProcMemInfo, EscapeCsvStringTest) {
+    EXPECT_EQ("\"normal\"", EscapeCsvString("normal"));
+    EXPECT_EQ("\"a\"b\"", EscapeCsvString("a\"b"));
+}
+
+// Verifies EscapeJsonString helper escapes JSON control characters.
+TEST(ProcMemInfo, EscapeJsonStringTest) {
+    EXPECT_EQ("\"a\\\\b\\\"c\\/d\\be\\ff\\ng\\rh\\ti\"",
+              EscapeJsonString("a\\b\"c/d\be\ff\ng\rh\ti"));
 }
