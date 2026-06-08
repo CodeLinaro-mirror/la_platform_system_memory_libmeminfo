@@ -164,3 +164,36 @@ This section provides technical justification for the remaining uncovered lines 
 ### 3. Defensive Checks on Pointer and Path parameters
 - Passing `nullptr` as a parameter to functions like `ReadPerProcessGpuMem` or `ReadProcessGpuUsageKb` is safely caught by early validation returns. While we added test cases to verify the `nullptr` failure returns, other internal helper validations and warning log paths remain uncovered.
 - File descriptor and directory verification blocks (e.g., in global CMA, Zram, and SlabInfo helpers) are robustly covered, with only highly transient system/I/O state failures (such as mid-execution directory deletion or file access revocation) remaining uncovered.
+
+---
+
+# Unreachable Code Documentation: `pageacct.cpp`
+
+This section provides technical justification for the remaining uncovered lines
+in `system/memory/libmeminfo/pageacct.cpp` following comprehensive unit testing.
+
+---
+
+## Detailed Analysis
+
+### 1. `PageAcct::GetPageIdle` and `PageAcct::MarkPageIdle` Page Idle Bitmap Tracking
+
+```cpp
+141: int PageAcct::MarkPageIdle(uint64_t pfn) const {
+...
+154: int PageAcct::GetPageIdle(uint64_t pfn) const {
+```
+
+**Justification**:
+- Standard Android CUTTLEFISH virtual kernels do not ship with user-space page idle tracking bitmap enabled (`CONFIG_PAGE_IDLE_TRACKING` is unset).
+- As a result, the preliminary `InitPageAcct(true)` check always logs an error and returns `false` early inside `IsPageIdle()`.
+- This blocks execution from ever reaching the underlying `pread64`/`pwrite64` syscalls on `/sys/kernel/mm/page_idle/bitmap`, rendering these bitmap read/write helper routines completely unreachable.
+
+### 2. Emulated Page Size Branches
+
+```cpp
+36: static bool is_page_size_emulated() {
+```
+
+**Justification**:
+Emulated page size branches evaluate true only when the target architecture is `x86_64` AND `getpagesize() != 4096`. Since all native virtual devices and Cuttlefish architectures maintain a fixed 4KB hardware page size, this emulation branch is structurally dead and unreachable.
