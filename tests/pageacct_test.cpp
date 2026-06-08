@@ -79,3 +79,15 @@ TEST(PageAcct, TestPublicHelpers) {
     EXPECT_TRUE(page_present(present_with_pfn));
     EXPECT_EQ(page_pfn(present_with_pfn), pfn_val);
 }
+
+// Verifies PageAcct page idle tracking bitmap status and fallbacks.
+TEST(PageAcct, TestPageIdleTracking) {
+    int status = PageAcct::Instance().IsPageIdle(0);
+    if (is_page_size_emulated()) {
+        EXPECT_EQ(status, 0);
+    } else if (PageAcct::KernelHasPageIdle()) {
+        EXPECT_GE(status, 0);
+    } else {
+        EXPECT_EQ(status, -EOPNOTSUPP);
+    }
+}
