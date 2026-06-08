@@ -197,3 +197,20 @@ in `system/memory/libmeminfo/pageacct.cpp` following comprehensive unit testing.
 
 **Justification**:
 Emulated page size branches evaluate true only when the target architecture is `x86_64` AND `getpagesize() != 4096`. Since all native virtual devices and Cuttlefish architectures maintain a fixed 4KB hardware page size, this emulation branch is structurally dead and unreachable.
+
+### 3. File Descriptor Open Failures in `InitPageAcct`
+
+```cpp
+58:             PLOG(ERROR) << "Failed to open " << path;
+59:             return false;
+...
+68:             PLOG(ERROR) << "Failed to open " << path;
+69:             return false;
+...
+78:             PLOG(ERROR) << "Failed to open page idle bitmap";
+79:             return false;
+```
+
+**Justification**:
+- Because `libmeminfo_test` explicitly defines `require_root: true` in `tests/Android.bp`, it is executed with root privileges under the test runner. Under root privileges, standard procfs and sysfs files `/proc/kpagecount`, `/proc/kpageflags`, and `/sys/kernel/mm/page_idle/bitmap` (if page idle is supported by the kernel) are guaranteed to be readable and writable.
+- Because these files cannot fail to open under root, these error logging and early failure returns are structurally unreachable.
