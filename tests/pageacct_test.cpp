@@ -22,14 +22,41 @@
 
 using namespace android::meminfo;
 
+static bool is_page_size_emulated() {
+#if defined(__x86_64__)
+    return getpagesize() != 4096;
+#else
+    return false;
+#endif
+}
+
 TEST(PageAcct, PageFlags) {
-    uint64_t flags;
+    uint64_t flags = 0;
     bool success = PageAcct::Instance().PageFlags(0, &flags);
-    if (getuid() == 0) {
+    bool expected_success = (getuid() == 0) || is_page_size_emulated();
+    if (expected_success) {
         ASSERT_TRUE(success);
     } else {
         // we should correctly fail if the test was executed as
-        // a non-root uid.
+        // a non-root uid on a non-emulated architecture.
         ASSERT_FALSE(success);
     }
+}
+
+// Verifies the PageAcct::PageMapCount functionality.
+TEST(PageAcct, PageMapCount) {
+    uint64_t mapcount = 0;
+    bool success = PageAcct::Instance().PageMapCount(0, &mapcount);
+    bool expected_success = (getuid() == 0) || is_page_size_emulated();
+    if (expected_success) {
+        ASSERT_TRUE(success);
+    } else {
+        ASSERT_FALSE(success);
+    }
+}
+
+// Verifies that passing nullptr to PageFlags and PageMapCount returns false gracefully.
+TEST(PageAcct, TestPageAcctNullptrHandling) {
+    ASSERT_FALSE(PageAcct::Instance().PageFlags(0, nullptr));
+    ASSERT_FALSE(PageAcct::Instance().PageMapCount(0, nullptr));
 }
