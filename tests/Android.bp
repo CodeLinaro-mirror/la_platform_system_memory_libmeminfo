@@ -65,3 +65,34 @@ cc_benchmark {
         "testdata/**/*",
     ],
 }
+
+cc_test_host {
+    name: "libmeminfo_host_test",
+    defaults: ["libmeminfo_defaults"],
+    header_libs: ["libmeminfo_private_headers"],
+
+    static_libs: [
+        "libmeminfo",
+        "libbase",
+        "liblog",
+        "libsmapinfo",
+    ],
+
+    shared_libs: ["libvintf"],
+
+    srcs: [
+        "androidprocheaps_test.cpp",
+        "pageacct_test.cpp",
+        "procmeminfo_test.cpp",
+        "sysmeminfo_test.cpp",
+        "smapinfo_tools_test.cpp",
+    ],
+
+    data: [
+        "testdata/**/*",
+    ],
+
+    test_options: {
+        unit_test: true,
+    },
+}

@@ -55,6 +55,7 @@ TEST(ProcMemInfo, UsageEmpty) {
 }
 
 TEST(ProcMemInfo, MapsNotEmpty) {
+    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
     // Make sure the process maps are never empty
     ProcMemInfo proc_mem(pid);
     const std::vector<Vma>& maps = proc_mem.Maps();
@@ -62,6 +63,7 @@ TEST(ProcMemInfo, MapsNotEmpty) {
 }
 
 TEST(ProcMemInfo, MapsUsageNotEmpty) {
+    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
     ProcMemInfo proc_mem(pid);
     const std::vector<Vma>& maps = proc_mem.Maps();
     EXPECT_FALSE(maps.empty());
@@ -101,6 +103,7 @@ TEST(ProcMemInfo, MapsUsageEmpty) {
 }
 
 TEST(ProcMemInfo, MapsUsageFillInLater) {
+    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
     ProcMemInfo proc_mem(pid);
     const std::vector<Vma>& maps = proc_mem.MapsWithoutUsageStats();
     EXPECT_FALSE(maps.empty());
@@ -128,6 +131,7 @@ TEST(ProcMemInfo, MapsUsageFillInLater) {
 }
 
 TEST(ProcMemInfo, MapsUsageFillInAll) {
+    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
     ProcMemInfo proc_mem(pid);
     const std::vector<Vma>& maps = proc_mem.MapsWithoutUsageStats();
     EXPECT_FALSE(maps.empty());
@@ -170,6 +174,7 @@ TEST(ProcMemInfo, MapsWithPageIdle) {
 }
 
 TEST(ProcMemInfo, PageMapPresent) {
+    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
     static constexpr size_t kNumPages = 20;
     size_t pagesize = getpagesize();
     void* ptr = mmap(nullptr, pagesize * (kNumPages + 2), PROT_READ | PROT_WRITE,
@@ -240,6 +245,7 @@ TEST(ProcMemInfo, WssEmpty) {
 }
 
 TEST(ProcMemInfo, SwapOffsetsEmpty) {
+    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
     // If we created the object for getting working set,
     // the swap offsets must be empty
     ProcMemInfo proc_mem(pid, true);
@@ -866,6 +872,7 @@ TEST(ProcMemInfo, ForEachVmaFromFileErrorTest) {
 }
 
 TEST(ProcMemInfo, WssTest) {
+    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
     ProcMemInfo proc_mem(pid, true);
     const MemUsage& wss = proc_mem.Wss();
     EXPECT_GT(wss.vss, 0);

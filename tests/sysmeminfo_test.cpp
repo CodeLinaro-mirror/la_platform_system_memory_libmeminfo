@@ -14,7 +14,12 @@
  * limitations under the License.
  */
 
+#include <sys/types.h>
+#include <unistd.h>
+
+#ifdef __ANDROID__
 #include <android/api-level.h>
+#endif
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -368,11 +373,15 @@ TEST(SysMemInfo, TestVmallocInfoAll) {
 class GpuMemTest : public ::testing::Test {
   protected:
     void SetUp() override {
+#ifdef __ANDROID__
         if (android::base::GetIntProperty("ro.vendor.api_level", 0) < __ANDROID_API_S__) {
             GTEST_SKIP() << "Skipping: Vendor API level is below S";
         }
         // NOTE: The GPU memory tests require kernel version >= 5.4 to run successfully,
         // as BPF total map support is missing on older kernels.
+#else
+        GTEST_SKIP() << "Skipping: GPU BPF maps not available on host";
+#endif
     }
 };
 
@@ -486,7 +495,11 @@ TEST_F(DmabufHeapStats, TestDmabufHeapTotalExportedKb) {
 
 TEST(SysMemInfo, TestReadDmabufHeapTotalExportedKbDefault) {
     uint64_t size = 0;
+#ifdef __ANDROID__
     EXPECT_TRUE(ReadDmabufHeapTotalExportedKb(&size));
+#else
+    EXPECT_FALSE(ReadDmabufHeapTotalExportedKb(&size));
+#endif
 }
 
 TEST(SysMemInfo, TestReadDmaBufHeapPoolsSizeKb) {
@@ -504,7 +517,12 @@ TEST(SysMemInfo, TestReadDmaBufHeapPoolsSizeKb) {
 
 TEST(SysMemInfo, TestReadSlabInfoDefault) {
     std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+#ifdef __ANDROID__
     EXPECT_TRUE(ReadSlabInfo(&slab_cache_stats));
+#else
+    bool expected = (getuid() == 0) && (access("/proc/slabinfo", R_OK) == 0);
+    EXPECT_EQ(ReadSlabInfo(&slab_cache_stats), expected);
+#endif
 }
 
 TEST(SysMemInfo, TestReadSlabInfo) {
