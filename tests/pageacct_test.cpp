@@ -20,6 +20,8 @@
 
 #include <meminfo/pageacct.h>
 
+#include "test_utils.h"
+
 using namespace android::meminfo;
 
 static bool is_page_size_emulated() {
@@ -31,6 +33,7 @@ static bool is_page_size_emulated() {
 }
 
 TEST(PageAcct, PageFlags) {
+    SUPPRESS_EXPECTED_LOGS();
     uint64_t flags = 0;
     bool success = PageAcct::Instance().PageFlags(0, &flags);
     bool expected_success = (getuid() == 0) || is_page_size_emulated();
@@ -45,6 +48,7 @@ TEST(PageAcct, PageFlags) {
 
 // Verifies the PageAcct::PageMapCount functionality.
 TEST(PageAcct, PageMapCount) {
+    SUPPRESS_EXPECTED_LOGS();
     uint64_t mapcount = 0;
     bool success = PageAcct::Instance().PageMapCount(0, &mapcount);
     bool expected_success = (getuid() == 0) || is_page_size_emulated();
@@ -82,6 +86,7 @@ TEST(PageAcct, TestPublicHelpers) {
 
 // Verifies PageAcct page idle tracking bitmap status and fallbacks.
 TEST(PageAcct, TestPageIdleTracking) {
+    SUPPRESS_EXPECTED_LOGS();
     int status = PageAcct::Instance().IsPageIdle(0);
     if (is_page_size_emulated()) {
         EXPECT_EQ(status, 0);
@@ -94,9 +99,7 @@ TEST(PageAcct, TestPageIdleTracking) {
 
 // Verifies that PageFlags and PageMapCount fail gracefully with an invalid/out-of-bounds PFN.
 TEST(PageAcct, TestPageAcctInvalidPfn) {
-    if (getuid() != 0) {
-        GTEST_SKIP() << "Test requires root permissions";
-    }
+    SKIP_IF_NOT_ROOT();
     if (is_page_size_emulated()) {
         GTEST_SKIP() << "Page size emulation skips direct physical page reads";
     }

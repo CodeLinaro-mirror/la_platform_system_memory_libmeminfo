@@ -36,6 +36,8 @@
 
 #include <meminfo_private.h>
 
+#include "test_utils.h"
+
 using namespace android::meminfo;
 using android::vintf::KernelVersion;
 using android::vintf::RuntimeInfo;
@@ -444,6 +446,7 @@ TEST_F(CmaSysfsStats, TestReadKernelCmaUsageKb) {
 }
 
 TEST(SysMemInfo, TestReadKernelCmaUsageKbDefault) {
+    SUPPRESS_EXPECTED_LOGS();
     uint64_t size = 0;
     // Call to verify it completes successfully (passes or fails based on kernel
     // features, doesn't crash).
@@ -494,6 +497,7 @@ TEST_F(DmabufHeapStats, TestDmabufHeapTotalExportedKb) {
 }
 
 TEST(SysMemInfo, TestReadDmabufHeapTotalExportedKbDefault) {
+    SUPPRESS_EXPECTED_LOGS();
     uint64_t size = 0;
 #ifdef __ANDROID__
     EXPECT_TRUE(ReadDmabufHeapTotalExportedKb(&size));
@@ -516,6 +520,7 @@ TEST(SysMemInfo, TestReadDmaBufHeapPoolsSizeKb) {
 }
 
 TEST(SysMemInfo, TestReadSlabInfoDefault) {
+    SUPPRESS_EXPECTED_LOGS();
     std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
 #ifdef __ANDROID__
     EXPECT_TRUE(ReadSlabInfo(&slab_cache_stats));
@@ -548,6 +553,7 @@ kmalloc-128        60421  63328    128   32    1 : tunables    0    0    0 : sla
 }
 
 TEST(SysMemInfo, TestReadSlabInfoBadVersion) {
+    SUPPRESS_EXPECTED_LOGS();
     std::string slabinfo = R"slabinfo(slabinfo - version: 2.2
 # name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>
 kmalloc-64        439896 443904     64   64    1 : tunables    0    0    0 : slabdata   6936   6936      0
@@ -587,6 +593,7 @@ kmalloc-128        60421  63328    128   32    1 : tunables    0    0    0 : sla
 }
 
 TEST(SysMemInfo, TestReadSlabInfoEmptyFile) {
+    SUPPRESS_EXPECTED_LOGS();
     TemporaryFile tf;
     ASSERT_TRUE(tf.fd != -1);
     std::string file = std::string(tf.path);
@@ -598,6 +605,7 @@ TEST(SysMemInfo, TestReadSlabInfoEmptyFile) {
 }
 
 TEST(SysMemInfo, TestReadSlabInfoMalformedHeader) {
+    SUPPRESS_EXPECTED_LOGS();
     std::string slabinfo = "slabinfo - version: 2\n";
     TemporaryFile tf;
     ASSERT_TRUE(tf.fd != -1);
@@ -655,6 +663,7 @@ TEST(SysMemInfo, TestReadVmallocInfoMember) {
 
 // Verifies that ReadMemInfo fails gracefully when given a nonexistent path.
 TEST(SysMemInfo, TestReadMemInfoInvalidPath) {
+    SUPPRESS_EXPECTED_LOGS();
     SysMemInfo mi;
     // Passing a nonexistent path should return false
     ASSERT_FALSE(mi.ReadMemInfo("/nonexistent/path"));
@@ -662,6 +671,7 @@ TEST(SysMemInfo, TestReadMemInfoInvalidPath) {
 
 // Verifies that ReadMemInfo fails gracefully when trying to read a directory path.
 TEST(SysMemInfo, TestReadMemInfoDirectoryPath) {
+    SUPPRESS_EXPECTED_LOGS();
     SysMemInfo mi;
     // Reading from a directory path should cause read() to return -1, returning false gracefully
     ASSERT_FALSE(mi.ReadMemInfo("/proc"));
@@ -670,6 +680,7 @@ TEST(SysMemInfo, TestReadMemInfoDirectoryPath) {
 // Verifies that ReadMemInfo fails gracefully when a matched tag contains malformed/unparseable
 // values.
 TEST(SysMemInfo, TestReadMemInfoMalformedLine) {
+    SUPPRESS_EXPECTED_LOGS();
     std::string meminfo = "MemTotal:   invalid_value kB\n";
     TemporaryFile tf;
     ASSERT_TRUE(tf.fd != -1);
@@ -682,6 +693,7 @@ TEST(SysMemInfo, TestReadMemInfoMalformedLine) {
 
 // Verifies that Zram discovery fails gracefully when both memory status files are missing.
 TEST(SysMemInfo, TestMemZramDeviceMissingStatusFiles) {
+    SUPPRESS_EXPECTED_LOGS();
     TemporaryDir td;
     SysMemInfo mi;
     // Directory contains neither mm_stat nor mem_used_total, should return 0
@@ -690,6 +702,7 @@ TEST(SysMemInfo, TestMemZramDeviceMissingStatusFiles) {
 
 // Verifies that Zram discovery fails gracefully when mm_stat is malformed.
 TEST(SysMemInfo, TestMemZramDeviceMalformedMmStat) {
+    SUPPRESS_EXPECTED_LOGS();
     TemporaryDir td;
     std::string mm_stat_path = std::string(td.path) + "/mm_stat";
     // mm_stat has only 2 values instead of 3, parsing should fail
@@ -701,6 +714,7 @@ TEST(SysMemInfo, TestMemZramDeviceMalformedMmStat) {
 
 // Verifies that Zram discovery fails gracefully when mem_used_total is malformed/overflows.
 TEST(SysMemInfo, TestMemZramDeviceMalformedMemUsedTotal) {
+    SUPPRESS_EXPECTED_LOGS();
     TemporaryDir td;
     std::string mem_used_total_path = std::string(td.path) + "/mem_used_total";
     // mem_used_total contains a malformed value, causing parsing to return 0

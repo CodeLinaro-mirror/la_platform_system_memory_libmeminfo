@@ -33,6 +33,8 @@
 #include <android-base/file.h>
 #include <android-base/stringprintf.h>
 
+#include "test_utils.h"
+
 using namespace android::meminfo;
 
 static const pid_t pid = getpid();
@@ -43,6 +45,7 @@ TEST(ProcMemInfo, TestWorkingTestReset) {
 }
 
 TEST(ProcMemInfo, UsageEmpty) {
+    SUPPRESS_EXPECTED_LOGS();
     // If we created the object for getting working set,
     // the usage must be empty
     ProcMemInfo proc_mem(pid, true);
@@ -55,7 +58,7 @@ TEST(ProcMemInfo, UsageEmpty) {
 }
 
 TEST(ProcMemInfo, MapsNotEmpty) {
-    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
+    SKIP_IF_NOT_ROOT();
     // Make sure the process maps are never empty
     ProcMemInfo proc_mem(pid);
     const std::vector<Vma>& maps = proc_mem.Maps();
@@ -63,7 +66,7 @@ TEST(ProcMemInfo, MapsNotEmpty) {
 }
 
 TEST(ProcMemInfo, MapsUsageNotEmpty) {
-    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
+    SKIP_IF_NOT_ROOT();
     ProcMemInfo proc_mem(pid);
     const std::vector<Vma>& maps = proc_mem.Maps();
     EXPECT_FALSE(maps.empty());
@@ -103,7 +106,7 @@ TEST(ProcMemInfo, MapsUsageEmpty) {
 }
 
 TEST(ProcMemInfo, MapsUsageFillInLater) {
-    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
+    SKIP_IF_NOT_ROOT();
     ProcMemInfo proc_mem(pid);
     const std::vector<Vma>& maps = proc_mem.MapsWithoutUsageStats();
     EXPECT_FALSE(maps.empty());
@@ -131,7 +134,7 @@ TEST(ProcMemInfo, MapsUsageFillInLater) {
 }
 
 TEST(ProcMemInfo, MapsUsageFillInAll) {
-    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
+    SKIP_IF_NOT_ROOT();
     ProcMemInfo proc_mem(pid);
     const std::vector<Vma>& maps = proc_mem.MapsWithoutUsageStats();
     EXPECT_FALSE(maps.empty());
@@ -157,6 +160,7 @@ TEST(ProcMemInfo, MapsUsageFillInAll) {
 }
 
 TEST(ProcMemInfo, MapsWithPageIdle) {
+    SUPPRESS_EXPECTED_LOGS();
     bool supported = PageAcct::KernelHasPageIdle();
     ProcMemInfo proc_mem(pid, true);
     const std::vector<Vma>& maps = proc_mem.MapsWithPageIdle();
@@ -174,7 +178,7 @@ TEST(ProcMemInfo, MapsWithPageIdle) {
 }
 
 TEST(ProcMemInfo, PageMapPresent) {
-    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
+    SKIP_IF_NOT_ROOT();
     static constexpr size_t kNumPages = 20;
     size_t pagesize = getpagesize();
     void* ptr = mmap(nullptr, pagesize * (kNumPages + 2), PROT_READ | PROT_WRITE,
@@ -233,6 +237,7 @@ TEST(ProcMemInfo, PageMapPresent) {
 }
 
 TEST(ProcMemInfo, WssEmpty) {
+    SUPPRESS_EXPECTED_LOGS();
     // If we created the object for getting usage,
     // the working set must be empty
     ProcMemInfo proc_mem(pid, false);
@@ -245,7 +250,7 @@ TEST(ProcMemInfo, WssEmpty) {
 }
 
 TEST(ProcMemInfo, SwapOffsetsEmpty) {
-    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
+    SKIP_IF_NOT_ROOT();
     // If we created the object for getting working set,
     // the swap offsets must be empty
     ProcMemInfo proc_mem(pid, true);
@@ -254,6 +259,7 @@ TEST(ProcMemInfo, SwapOffsetsEmpty) {
 }
 
 TEST(ProcMemInfo, IsSmapsSupportedTest) {
+    SUPPRESS_EXPECTED_LOGS();
     // Check if /proc/self/smaps_rollup exists using the API.
     bool supported = IsSmapsRollupSupported();
     EXPECT_EQ(!access("/proc/self/smaps_rollup", F_OK | R_OK), supported);
@@ -773,9 +779,7 @@ TEST(ProcMemInfo, ForEachVmaFromMapsBufferTest) {
 
 // Verifies ProcMemInfo::Smaps with swap offset collection enabled.
 TEST(ProcMemInfo, SmapsSwapOffsetCollectionTest) {
-    if (getuid() != 0) {
-        GTEST_SKIP() << "Requires root access to read page map";
-    }
+    SKIP_IF_NOT_ROOT();
     ProcMemInfo proc_mem(pid);
     auto vmas = proc_mem.Smaps("", true, true);
     EXPECT_GT(vmas.size(), 0);
@@ -823,6 +827,7 @@ TEST(ProcMemInfo, FromFileInvalidPathTest) {
 
 // Verifies error handling when calling methods on an invalid PID.
 TEST(ProcMemInfo, InvalidPidErrorTest) {
+    SUPPRESS_EXPECTED_LOGS();
     ProcMemInfo proc_mem(-1);
     EXPECT_TRUE(proc_mem.Maps().empty());
     EXPECT_TRUE(proc_mem.MapsWithoutUsageStats().empty());
@@ -843,6 +848,7 @@ TEST(ProcMemInfo, InvalidPidErrorTest) {
 }
 
 TEST(ProcMemInfo, ForEachVmaFromFileErrorTest) {
+    SUPPRESS_EXPECTED_LOGS();
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string smaps_path =
             ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
@@ -872,13 +878,14 @@ TEST(ProcMemInfo, ForEachVmaFromFileErrorTest) {
 }
 
 TEST(ProcMemInfo, WssTest) {
-    if (getuid() != 0) GTEST_SKIP() << "Requires root access";
+    SKIP_IF_NOT_ROOT();
     ProcMemInfo proc_mem(pid, true);
     const MemUsage& wss = proc_mem.Wss();
     EXPECT_GT(wss.vss, 0);
 }
 
 TEST(ProcMemInfo, SmapsErrorTest) {
+    SUPPRESS_EXPECTED_LOGS();
     ProcMemInfo proc_mem(-1);
     EXPECT_TRUE(proc_mem.Smaps("").empty());
 
@@ -887,6 +894,7 @@ TEST(ProcMemInfo, SmapsErrorTest) {
 }
 
 TEST(ProcMemInfo, PreadErrorTest) {
+    SUPPRESS_EXPECTED_LOGS();
     ProcMemInfo proc_mem(pid);
     Vma invalid_vma = {0x7fffffffffff0000, 0x7fffffffffff1000, 0, 0, "", 0, false};
     EXPECT_FALSE(proc_mem.FillInVmaStats(invalid_vma));
@@ -898,6 +906,7 @@ TEST(ProcMemInfo, PreadErrorTest) {
 }
 
 TEST(ProcMemInfo, PageMapPreadErrorTest) {
+    SUPPRESS_EXPECTED_LOGS();
     ProcMemInfo proc_mem(pid);
     std::vector<uint64_t> pagemap;
     // 0x7fffffffffff0000 is an unmapped high userspace address.
@@ -908,6 +917,7 @@ TEST(ProcMemInfo, PageMapPreadErrorTest) {
 
 // Verifies ProcMemInfo::GetUsageStats fails gracefully when pagemap cannot be opened.
 TEST(ProcMemInfo, GetUsageStatsPagemapErrorTest) {
+    SUPPRESS_EXPECTED_LOGS();
     ProcMemInfo proc_mem(-1);
     EXPECT_FALSE(proc_mem.GetUsageStats(false));
 }
