@@ -51,6 +51,19 @@ class InvalidElfFile : public ElfFile_t {
         }
     }
 
+    void makeInvalid_setUnalignedRelro() {
+        for (auto& phdr : this->mPhdrs) {
+            if (phdr.p_type == PT_GNU_RELRO) {
+                if (phdr.p_memsz > 0 &&
+                    (phdr.p_vaddr + phdr.p_memsz) % 0x1000 == 0) {
+                    phdr.p_memsz--;
+                }
+                return;
+            }
+        }
+        std::cerr << "Error: PT_GNU_RELRO segment not found\n";
+    }
+
     void makeInvalid_setZeroShentsize() { this->mEhdr.e_shentsize = 0; }
 
     void makeInvalid_setZeroShstrndx() { this->mEhdr.e_shstrndx = 0; }
@@ -142,6 +155,7 @@ enum class InvalidElfType {
     kZeroShdrTableOffset,
     kLoadSegments_RW_RX_RW,
     kLoadSegments_RX_RW_RX,
+    kUnalignedRelro,
 };
 
 static const std::map<std::string, InvalidElfType> kInvalidElfTypeMap = {
@@ -156,6 +170,7 @@ static const std::map<std::string, InvalidElfType> kInvalidElfTypeMap = {
         {"zero_shdr_table_offset", InvalidElfType::kZeroShdrTableOffset},
         {"load_segments_rw_rx_rw", InvalidElfType::kLoadSegments_RW_RX_RW},
         {"load_segments_rx_rw_rx", InvalidElfType::kLoadSegments_RX_RW_RX},
+        {"unaligned_relro", InvalidElfType::kUnalignedRelro},
 };
 
 std::optional<InvalidElfType> getInvalidElfType(const std::string& str) {
@@ -218,6 +233,9 @@ void makeInvalid(InvalidElfFile_t& file, InvalidElfType type) {
             break;
         case InvalidElfType::kLoadSegments_RX_RW_RX:
             file.makeInvalid_setLoadSegments_RX_RW_RX();
+            break;
+        case InvalidElfType::kUnalignedRelro:
+            file.makeInvalid_setUnalignedRelro();
             break;
     }
 }
