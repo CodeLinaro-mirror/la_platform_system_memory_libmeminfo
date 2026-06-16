@@ -57,6 +57,19 @@ namespace meminfo {
 using DmabufTotal = dmabufinfo::DmabufTotal;
 using ExporterName = dmabufinfo::DmabufPerBufferStats::ExporterName;
 
+// Global sysfs directory redirect. Default to standard "/sys".
+// This scaffolding is used during offline testing to redirect all /sys path accesses
+// to a stashed mock directory containing deterministic sysfs inputs.
+static std::string g_sysfs_dir = "/sys";
+
+void set_sysfs_dir(const std::string& path) {
+    g_sysfs_dir = path;
+}
+
+std::string get_sysfs_dir() {
+    return g_sysfs_dir;
+}
+
 static std::string redirect_path(const std::string& path) {
     std::string redirected_path = path;
     if (android::base::StartsWith(redirected_path, "/proc/")) {
@@ -172,7 +185,8 @@ uint64_t SysMemInfo::mem_zram_kb(const char* zram_dev_cstr) const {
 
     constexpr uint32_t kMaxZramDevices = 256;
     for (uint32_t i = 0; i < kMaxZramDevices; i++) {
-        std::string zram_dev_abspath = ::android::base::StringPrintf("/sys/block/zram%u/", i);
+        // Redirect /sys/block/zram<id> to the configured mock sysfs directory for offline testing.
+        std::string zram_dev_abspath = ::android::base::StringPrintf("%s/block/zram%u/", get_sysfs_dir().c_str(), i);
         if (access(zram_dev_abspath.c_str(), F_OK)) {
             // We assume zram devices appear in range 0-255 and appear always in sequence
             // under /sys/block. So, stop looking for them once we find one is missing.
@@ -233,7 +247,9 @@ uint64_t SysMemInfo::mem_compacted_kb(const char* zram_dev_cstr) {
     // Slow path - multiple devices
     constexpr uint32_t kMaxZramDevices = 256;
     for (uint32_t i = 0; i < kMaxZramDevices; i++) {
-        std::string zram_dev_abspath = ::android::base::StringPrintf("/sys/block/zram%u/", i);
+        // Redirect /sys/block/zram<id> to the configured mock sysfs directory for offline testing.
+        std::string zram_dev_abspath =
+                ::android::base::StringPrintf("%s/block/zram%u/", get_sysfs_dir().c_str(), i);
         if (access(zram_dev_abspath.c_str(), F_OK)) {
             // We assume zram devices appear in range 0-255 and appear always in sequence
             // under /sys/block. So, stop looking for them once we find one is missing.

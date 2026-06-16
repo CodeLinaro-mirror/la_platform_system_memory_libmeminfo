@@ -268,7 +268,7 @@ static uint64_t get_zram_mem_used(const std::string& zram_dir) {
 
 static void BM_ZramTotal_old(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string zram_mmstat_dir = exec_dir + "/testdata1/";
+    std::string zram_mmstat_dir = exec_dir + "/testdata/sys/block/zram0/";
     for (auto _ : state) {
         uint64_t zram_total __attribute__((unused)) = get_zram_mem_used(zram_mmstat_dir) / 1024;
     }
@@ -277,7 +277,7 @@ BENCHMARK(BM_ZramTotal_old);
 
 static void BM_ZramTotal_new(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string zram_mmstat_dir = exec_dir + "/testdata1/";
+    std::string zram_mmstat_dir = exec_dir + "/testdata/sys/block/zram0/";
     SysMemInfo smi;
     for (auto _ : state) {
         uint64_t zram_total __attribute__((unused)) = smi.mem_zram_kb(zram_mmstat_dir.c_str());
@@ -334,11 +334,11 @@ Hugepagesize:       2048 kB)meminfo";
     TemporaryFile tf;
     ::android::base::WriteStringToFd(meminfo, tf.fd);
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string zram_mmstat_dir = exec_dir + "/testdata1/";
+    std::string zram_mmstat_dir = exec_dir + "/testdata/sys/block/zram0/";
     uint64_t mem[MEMINFO_COUNT];
     for (auto _ : state) {
         get_mem_info(mem, tf.path);
-        mem[MEMINFO_ZRAM_TOTAL] = get_zram_mem_used("/sys/block/zram0/") / 1024;
+        mem[MEMINFO_ZRAM_TOTAL] = get_zram_mem_used(zram_mmstat_dir) / 1024;
         CHECK_EQ(mem[MEMINFO_KERNEL_STACK], 4880u);
     }
 }
@@ -449,7 +449,7 @@ static uint64_t get_allocated_vmalloc_memory(const std::string& vm_file) {
 static void BM_VmallocInfo_old_fixed(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string vmallocinfo =
-            ::android::base::StringPrintf("%s/testdata1/vmallocinfo", exec_dir.c_str());
+            ::android::base::StringPrintf("%s/testdata/proc/vmallocinfo", exec_dir.c_str());
     for (auto _ : state) {
         CHECK_EQ(get_allocated_vmalloc_memory(vmallocinfo), 29884416);
     }
@@ -459,7 +459,7 @@ BENCHMARK(BM_VmallocInfo_old_fixed);
 static void BM_VmallocInfo_new(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string vmallocinfo =
-            ::android::base::StringPrintf("%s/testdata1/vmallocinfo", exec_dir.c_str());
+            ::android::base::StringPrintf("%s/testdata/proc/vmallocinfo", exec_dir.c_str());
     for (auto _ : state) {
         CHECK_EQ(::android::meminfo::ReadVmallocInfo(vmallocinfo.c_str()), 29884416);
     }
@@ -527,22 +527,24 @@ static bool get_smaps_rollup(const std::string path, MemUsage* rollup) {
 
 static void BM_SmapsRollup_old(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
     for (auto _ : state) {
         MemUsage stats;
         CHECK_EQ(get_smaps_rollup(path, &stats), true);
-        CHECK_EQ(stats.pss, 108384);
+        CHECK_EQ(stats.pss, 11545);
     }
 }
 BENCHMARK(BM_SmapsRollup_old);
 
 static void BM_SmapsRollup_new(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata1/smaps", exec_dir.c_str());
+    std::string path =
+            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
     for (auto _ : state) {
         MemUsage stats;
         CHECK_EQ(SmapsOrRollupFromFile(path, &stats), true);
-        CHECK_EQ(stats.pss, 108384);
+        CHECK_EQ(stats.pss, 11545);
     }
 }
 BENCHMARK(BM_SmapsRollup_new);
