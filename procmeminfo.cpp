@@ -36,7 +36,9 @@
 #include <procinfo/process_map.h>
 #include <format>
 
-#include "meminfo_private.h"
+#include <meminfo_private.h>
+
+using Format = ::android::smapinfo::Format;
 
 namespace android {
 namespace meminfo {

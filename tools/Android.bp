@@ -24,6 +24,7 @@ cc_binary {
     ],
 
     srcs: ["librank.cpp"],
+    header_libs: ["libmeminfo_private_headers"],
     shared_libs: [
         "libbase",
         "libmeminfo",
@@ -54,6 +55,7 @@ cc_binary {
     ],
 
     srcs: ["procrank.cpp"],
+    header_libs: ["libmeminfo_private_headers"],
     shared_libs: [
         "libbase",
         "libmeminfo",
@@ -71,6 +73,7 @@ cc_binary {
     ],
 
     srcs: ["showmap.cpp"],
+    header_libs: ["libmeminfo_private_headers"],
     shared_libs: [
         "libbase",
         "libmeminfo",

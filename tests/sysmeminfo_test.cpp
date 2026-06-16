@@ -27,7 +27,7 @@
 #include <android-base/properties.h>
 #include <android-base/stringprintf.h>
 
-#include "meminfo_private.h"
+#include <meminfo_private.h>
 
 using namespace android::meminfo;
 using android::vintf::KernelVersion;

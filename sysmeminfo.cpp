@@ -49,7 +49,7 @@
 
 #include <meminfo/procmeminfo.h>
 #include "libdmabufinfo/dmabuf_sysfs_stats.h"
-#include "meminfo_private.h"
+#include <meminfo_private.h>
 
 namespace android {
 namespace meminfo {

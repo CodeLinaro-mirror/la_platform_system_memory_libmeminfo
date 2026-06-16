@@ -36,6 +36,7 @@
 #include <meminfo/pageacct.h>
 #include <meminfo/procmeminfo.h>
 #include <meminfo/sysmeminfo.h>
+#include <meminfo_private.h>
 #include <processrecord.h>
 #include <smapinfo.h>
 
@@ -381,7 +382,7 @@ TEST_F(SmapinfoToolsTest, TestLibrankDefault) {
     std::set<pid_t> pids = {1, 552, 651, 817, 4940};
 
     bool success = android::smapinfo::run_librank(
-            0, 0, pids, "", true, {}, 0, android::meminfo::Format::RAW,
+            0, 0, pids, "", true, {}, 0, android::smapinfo::Format::RAW,
             android::smapinfo::SortOrder::BY_PSS, false, nullptr, out, err);
 
     ASSERT_TRUE(success);
@@ -404,7 +405,8 @@ TEST_F(SmapinfoToolsTest, TestShowmapDefault) {
     std::stringstream out, err;
 
     bool success = android::smapinfo::run_showmap(1, "", false, false, false, false,
-                                                  android::meminfo::Format::RAW, nullptr, out, err);
+                                                  android::smapinfo::Format::RAW, nullptr, out,
+                                                  err);
 
     ASSERT_TRUE(success);
     std::string output = out.str();

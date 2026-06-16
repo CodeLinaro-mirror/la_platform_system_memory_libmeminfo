@@ -51,6 +51,9 @@ cc_library {
         "include",
         "libdmabufinfo/include",
     ],
+    local_include_dirs: [
+        "libsmapinfo/include", // for meminfo_private.h
+    ],
     export_shared_lib_headers: ["libbase"],
     header_libs: ["bpf_headers"],
     srcs: [

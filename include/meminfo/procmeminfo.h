@@ -20,7 +20,6 @@
 
 #include <functional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 #include "meminfo.h"
@@ -173,22 +172,6 @@ bool SmapsOrRollupPssFromFile(const std::string& path, uint64_t* pss);
 // Same as ProcMemInfo::StatusVmRSS but reads the statistics directly from a file.
 // The file MUST be in the same format as /proc/<pid>/status.
 bool StatusVmRSSFromFile(const std::string& path, uint64_t* rss);
-
-// The output format that can be specified by user.
-enum class Format { INVALID = 0, RAW, JSON, CSV };
-
-Format GetFormat(std::string_view arg);
-
-std::string EscapeCsvString(const std::string& raw);
-
-std::string EscapeJsonString(const std::string& raw);
-
-// Sets the global procfs base directory path.
-// Used during offline testing to redirect all /proc path accesses to a stashed mock directory.
-void set_procfs_dir(const std::string& path);
-
-// Gets the current global procfs base directory path. Defaults strictly to "/proc".
-std::string get_procfs_dir();
 
 }  // namespace meminfo
 }  // namespace android

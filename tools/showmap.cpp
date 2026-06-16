@@ -32,11 +32,12 @@
 #include <android-base/stringprintf.h>
 #include <android-base/strings.h>
 #include <meminfo/procmeminfo.h>
+#include <meminfo_private.h>
 
 #include <processrecord.h>
 #include <smapinfo.h>
 
-using ::android::meminfo::Format;
+using ::android::smapinfo::Format;
 using ::android::meminfo::GetFormat;
 
 [[noreturn]] static void usage(int exit_status) {

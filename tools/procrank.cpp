@@ -29,6 +29,7 @@
 #include <android-base/strings.h>
 #include <meminfo/procmeminfo.h>
 #include <procinfo/process.h>
+#include <meminfo_private.h>
 
 #include <processrecord.h>
 #include <smapinfo.h>

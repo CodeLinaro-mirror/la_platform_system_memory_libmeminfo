@@ -22,7 +22,7 @@
 #include <android-base/unique_fd.h>
 
 #include <meminfo/procmeminfo.h>
-#include "meminfo_private.h"
+#include <meminfo_private.h>
 
 using unique_fd = ::android::base::unique_fd;
 
