@@ -38,11 +38,16 @@
 // Macros to do per-page kpageflags data manipulation
 #define KPAGEFLAG_THP(x) (_BITS(x, 22, 1))
 
+#include <string>
+
 namespace android {
 namespace meminfo {
 
 bool ReadDmabufHeapTotalExportedKb(uint64_t* size, const std::string& dma_heap_root_path,
                                    const std::string& dmabuf_sysfs_stats_path);
+
+void set_sysfs_dir(const std::string& path);
+std::string get_sysfs_dir();
 
 }  // namespace meminfo
 }  // namespace android
