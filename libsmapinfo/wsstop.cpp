@@ -30,6 +30,7 @@
 #include <meminfo/pageacct.h>
 #include <meminfo/procmeminfo.h>
 #include <smapinfo.h>
+#include "../../meminfo_private.h"
 
 namespace android {
 namespace smapinfo {

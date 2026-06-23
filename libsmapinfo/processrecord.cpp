@@ -18,6 +18,7 @@
 #include <linux/oom.h>
 #include <stdlib.h>
 
+#include <format>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -26,7 +27,7 @@
 #include <android-base/parseint.h>
 #include <android-base/strings.h>
 #include <meminfo/procmeminfo.h>
-#include <format>
+#include "../../meminfo_private.h"
 
 #include <processrecord.h>
 

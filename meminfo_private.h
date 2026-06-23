@@ -16,6 +16,9 @@
 
 #pragma once
 
+#include <string>
+#include <string_view>
+
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -24,6 +27,7 @@
 #include <meminfo/pageacct.h>
 #include <meminfo/procmeminfo.h>
 #include <meminfo/sysmeminfo.h>
+#include <smapinfo.h>
 
 #define _BITS(x, offset, bits) (((x) >> (offset)) & ((1LL << (bits)) - 1))
 
@@ -38,13 +42,24 @@
 // Macros to do per-page kpageflags data manipulation
 #define KPAGEFLAG_THP(x) (_BITS(x, 22, 1))
 
-#include <string>
-
 namespace android {
 namespace meminfo {
 
 bool ReadDmabufHeapTotalExportedKb(uint64_t* size, const std::string& dma_heap_root_path,
                                    const std::string& dmabuf_sysfs_stats_path);
+
+::android::smapinfo::Format GetFormat(std::string_view arg);
+
+std::string EscapeCsvString(const std::string& raw);
+
+std::string EscapeJsonString(const std::string& raw);
+
+// Sets the global procfs base directory path.
+// Used during offline testing to redirect all /proc path accesses to a stashed mock directory.
+void set_procfs_dir(const std::string& path);
+
+// Gets the current global procfs base directory path. Defaults strictly to "/proc".
+std::string get_procfs_dir();
 
 void set_sysfs_dir(const std::string& path);
 std::string get_sysfs_dir();

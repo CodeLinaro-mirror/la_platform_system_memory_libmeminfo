@@ -33,17 +33,22 @@
 #include <android-base/parseint.h>
 #include <android-base/stringprintf.h>
 #include <meminfo/sysmeminfo.h>
+#include "../../meminfo_private.h"
 
 #include <processrecord.h>
 #include <smapinfo.h>
 
 namespace android {
+namespace meminfo {
+    enum class
+    [[deprecated("Retained for binary compatibility for GRF. Use android::smapinfo::Format.")]]
+    Format { INVALID = 0, RAW, JSON, CSV };
+}
 namespace smapinfo {
 
 using ::android::base::StringPrintf;
 using ::android::meminfo::EscapeCsvString;
 using ::android::meminfo::EscapeJsonString;
-using ::android::meminfo::Format;
 using ::android::meminfo::MemUsage;
 using ::android::meminfo::Vma;
 
@@ -769,6 +774,18 @@ bool run_librank(uint64_t pgflags, uint64_t pgflags_mask, const std::set<pid_t>&
     return true;
 }
 
+[[deprecated("Retained for binary compatibility for GRF. Use android::smapinfo::Format.")]]
+bool run_librank(uint64_t pgflags, uint64_t pgflags_mask, const std::set<pid_t>& pids,
+                 const std::string& lib_prefix, bool all_libs,
+                 const std::vector<std::string>& excluded_libs, uint16_t mapflags_mask,
+                 ::android::meminfo::Format format, SortOrder sort_order, bool reverse_sort,
+                 std::map<pid_t, ProcessRecord>* processrecords_ptr, std::ostream& out,
+                 std::ostream& err) {
+    return run_librank(pgflags, pgflags_mask, pids, lib_prefix, all_libs, excluded_libs,
+                       mapflags_mask, static_cast<::android::smapinfo::Format>(format), sort_order,
+                       reverse_sort, processrecords_ptr, out, err);
+}
+
 namespace showmap {
 
 // These are defined as static variables instead of a struct (as in procrank::params and
@@ -1174,6 +1191,16 @@ bool run_showmap(pid_t pid, const std::string& filename, bool terse, bool verbos
     showmap::print_vmainfo_totals(total_usage, format, out);
 
     return true;
+}
+
+[[deprecated("Retained for binary compatibility for GRF. Use android::smapinfo::Format.")]]
+bool run_showmap(pid_t pid, const std::string& filename, bool terse, bool verbose, bool show_addr,
+                 bool quiet, ::android::meminfo::Format format,
+                 std::map<pid_t, ProcessRecord>* processrecords_ptr, std::ostream& out,
+                 std::ostream& err) {
+    return run_showmap(pid, filename, terse, verbose, show_addr, quiet,
+                       static_cast<::android::smapinfo::Format>(format), processrecords_ptr, out,
+                       err);
 }
 
 namespace bugreport_procdump {

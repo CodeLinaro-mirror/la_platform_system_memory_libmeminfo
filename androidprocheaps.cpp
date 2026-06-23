@@ -17,7 +17,7 @@
 #include <format>
 #include <set>
 
-#include "meminfo_private.h"
+#include <meminfo_private.h>
 
 namespace android {
 namespace meminfo {

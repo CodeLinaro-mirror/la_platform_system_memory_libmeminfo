@@ -35,11 +35,13 @@
 #include <dmabufinfo/dmabuf_per_buffer_stats.h>
 #include <dmabufinfo/dmabufinfo.h>
 #include <meminfo/procmeminfo.h>
+#include <smapinfo.h>
+#include "../../meminfo_private.h"
 
 #include "include/dmabuf_output_helper.h"
 
 using DmaBuffer = ::android::dmabufinfo::DmaBuffer;
-using Format = ::android::meminfo::Format;
+using Format = ::android::smapinfo::Format;
 
 std::unique_ptr<DmabufOutputHelper> outputHelper;
 

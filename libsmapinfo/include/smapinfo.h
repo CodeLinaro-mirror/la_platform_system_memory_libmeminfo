@@ -29,6 +29,9 @@
 namespace android {
 namespace smapinfo {
 
+// The output format that can be specified by user.
+enum class Format { INVALID = 0, RAW, JSON, CSV };
+
 // The user-specified order to sort processes.
 enum class SortOrder { BY_PSS = 0, BY_RSS, BY_USS, BY_VSS, BY_SWAP, BY_OOMADJ, BY_NONE };
 
@@ -51,7 +54,7 @@ bool run_procrank(uint64_t pgflags, uint64_t pgflags_mask, const std::set<pid_t>
 bool run_librank(uint64_t pgflags, uint64_t pgflags_mask, const std::set<pid_t>& pids,
                  const std::string& lib_prefix, bool all_libs,
                  const std::vector<std::string>& excluded_libs, uint16_t mapflags_mask,
-                 android::meminfo::Format format, SortOrder sort_order, bool reverse_sort,
+                 Format format, SortOrder sort_order, bool reverse_sort,
                  std::map<pid_t, ProcessRecord>* processrecords_ptr, std::ostream& out,
                  std::ostream& err);
 
@@ -59,7 +62,7 @@ bool run_librank(uint64_t pgflags, uint64_t pgflags_mask, const std::set<pid_t>&
 // Returns false if there are no maps associated with 'pid' or if the file
 // denoted by 'filename' is malformed.
 bool run_showmap(pid_t pid, const std::string& filename, bool terse, bool verbose, bool show_addr,
-                 bool quiet, android::meminfo::Format format,
+                 bool quiet, Format format,
                  std::map<pid_t, ProcessRecord>* processrecords_ptr, std::ostream& out,
                  std::ostream& err);
 
