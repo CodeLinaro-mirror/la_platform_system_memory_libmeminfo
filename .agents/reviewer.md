@@ -68,7 +68,18 @@ Before reviewing, the agent MUST load the following context to understand implem
 *   **Type Safety**: Ensure `mem_event.type` is validated during `getMemEvents()` calls.
 *   **BTF Support**: Verify that BPF programs have BTF enabled and duplicate CFLAGS are removed.
 
-### 2.5 VTS & Test Stability
+### 2.5 Testing & Validation Stability (Host & Device)
+*   **Host-Side Test Coverage Mandate (`cc_test_host`)**:
+    *   **Heuristic**: Reject any Changelist (CL) that introduces core functional modifications,
+        bug fixes, or new APIs to `libmeminfo` without incorporating matching host-side unit test
+        coverage (`cc_test_host`).
+    *   **Action**: Verify that newly added test files or suites are integrated into the
+        `libmeminfo_host_test` target in `tests/Android.bp`.
+*   **Mock Environment Determinism**:
+    *   **Heuristic**: Ensure host-side tests do not rely on live device state or live root
+        permissions. They must be 100% portable across Linux hosts.
+    *   **Action**: Verify that tests correctly execute `set_procfs_dir()` or `set_sysfs_dir()` to
+        redirect execution paths to stashed synthetic `testdata/` configurations.
 *   **Flakiness Prevention**: For `elf_alignment_test`, ensure the review accounts for ignoring
     binaries in `/[vendor|odm]/firmware` or `apex` directories to maintain test stability across
     different hardware targets.

@@ -14,10 +14,17 @@
  * limitations under the License.
  */
 
+#include <sys/types.h>
+#include <unistd.h>
+
+#ifdef __ANDROID__
+#include <android/api-level.h>
+#endif
 #include <gtest/gtest.h>
 
 #include <filesystem>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include <meminfo/sysmeminfo.h>
@@ -28,6 +35,8 @@
 #include <android-base/stringprintf.h>
 
 #include <meminfo_private.h>
+
+#include "test_utils.h"
 
 using namespace android::meminfo;
 using android::vintf::KernelVersion;
@@ -363,23 +372,43 @@ TEST(SysMemInfo, TestVmallocInfoAll) {
     EXPECT_EQ(ReadVmallocInfo(file.c_str()), 7 * getpagesize());
 }
 
-TEST(SysMemInfo, TestReadGpuTotalUsageKb) {
+class GpuMemTest : public ::testing::Test {
+  protected:
+    void SetUp() override {
+#ifdef __ANDROID__
+        if (android::base::GetIntProperty("ro.vendor.api_level", 0) < __ANDROID_API_S__) {
+            GTEST_SKIP() << "Skipping: Vendor API level is below S";
+        }
+        // NOTE: The GPU memory tests require kernel version >= 5.4 to run successfully,
+        // as BPF total map support is missing on older kernels.
+#else
+        GTEST_SKIP() << "Skipping: GPU BPF maps not available on host";
+#endif
+    }
+};
+
+TEST_F(GpuMemTest, TestReadGpuTotalUsageKb) {
     uint64_t size;
-
-    if (android::base::GetIntProperty("ro.vendor.api_level", 0) < __ANDROID_API_S__) {
-        GTEST_SKIP();
-    }
-
-    KernelVersion min_kernel_version = KernelVersion(5, 4, 0);
-    KernelVersion kernel_version = VintfObject::GetInstance()
-                                           ->getRuntimeInfo(RuntimeInfo::FetchFlag::CPU_VERSION)
-                                           ->kernelVersion();
-    if (kernel_version < min_kernel_version) {
-        GTEST_SKIP();
-    }
-
     ASSERT_TRUE(ReadGpuTotalUsageKb(&size));
     EXPECT_TRUE(size >= 0);
+}
+
+TEST_F(GpuMemTest, TestReadPerProcessGpuMem) {
+    std::unordered_map<uint32_t, uint64_t> out;
+    ASSERT_TRUE(ReadPerProcessGpuMem(&out));
+}
+
+TEST_F(GpuMemTest, TestReadPerProcessGpuMemNullptr) {
+    ASSERT_FALSE(ReadPerProcessGpuMem(nullptr));
+}
+
+TEST_F(GpuMemTest, TestReadProcessGpuUsageKb) {
+    uint64_t size;
+    ASSERT_TRUE(ReadProcessGpuUsageKb(0, 0, &size));
+}
+
+TEST_F(GpuMemTest, TestReadProcessGpuUsageKbNullptr) {
+    ASSERT_TRUE(ReadProcessGpuUsageKb(0, 0, nullptr));
 }
 
 class CmaSysfsStats : public ::testing::Test {
@@ -414,6 +443,14 @@ TEST_F(CmaSysfsStats, TestReadKernelCmaUsageKb) {
     uint64_t size;
     ASSERT_TRUE(ReadKernelCmaUsageKb(&size, cma_sysfs_stats_path));
     ASSERT_EQ(size, (4 * getpagesize()) / 1024);
+}
+
+TEST(SysMemInfo, TestReadKernelCmaUsageKbDefault) {
+    SUPPRESS_EXPECTED_LOGS();
+    uint64_t size = 0;
+    // Call to verify it completes successfully (passes or fails based on kernel
+    // features, doesn't crash).
+    ReadKernelCmaUsageKb(&size);
 }
 
 class DmabufHeapStats : public ::testing::Test {
@@ -459,6 +496,16 @@ TEST_F(DmabufHeapStats, TestDmabufHeapTotalExportedKb) {
     ASSERT_EQ(size, 20);
 }
 
+TEST(SysMemInfo, TestReadDmabufHeapTotalExportedKbDefault) {
+    SUPPRESS_EXPECTED_LOGS();
+    uint64_t size = 0;
+#ifdef __ANDROID__
+    EXPECT_TRUE(ReadDmabufHeapTotalExportedKb(&size));
+#else
+    EXPECT_FALSE(ReadDmabufHeapTotalExportedKb(&size));
+#endif
+}
+
 TEST(SysMemInfo, TestReadDmaBufHeapPoolsSizeKb) {
     std::string total_pools_kb = R"total_pools_kb(416)total_pools_kb";
     uint64_t size;
@@ -470,6 +517,17 @@ TEST(SysMemInfo, TestReadDmaBufHeapPoolsSizeKb) {
 
     ASSERT_TRUE(ReadDmabufHeapPoolsSizeKb(&size, file));
     EXPECT_EQ(size, 416);
+}
+
+TEST(SysMemInfo, TestReadSlabInfoDefault) {
+    SUPPRESS_EXPECTED_LOGS();
+    std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
+#ifdef __ANDROID__
+    EXPECT_TRUE(ReadSlabInfo(&slab_cache_stats));
+#else
+    bool expected = (getuid() == 0) && (access("/proc/slabinfo", R_OK) == 0);
+    EXPECT_EQ(ReadSlabInfo(&slab_cache_stats), expected);
+#endif
 }
 
 TEST(SysMemInfo, TestReadSlabInfo) {
@@ -495,6 +553,7 @@ kmalloc-128        60421  63328    128   32    1 : tunables    0    0    0 : sla
 }
 
 TEST(SysMemInfo, TestReadSlabInfoBadVersion) {
+    SUPPRESS_EXPECTED_LOGS();
     std::string slabinfo = R"slabinfo(slabinfo - version: 2.2
 # name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>
 kmalloc-64        439896 443904     64   64    1 : tunables    0    0    0 : slabdata   6936   6936      0
@@ -534,6 +593,7 @@ kmalloc-128        60421  63328    128   32    1 : tunables    0    0    0 : sla
 }
 
 TEST(SysMemInfo, TestReadSlabInfoEmptyFile) {
+    SUPPRESS_EXPECTED_LOGS();
     TemporaryFile tf;
     ASSERT_TRUE(tf.fd != -1);
     std::string file = std::string(tf.path);
@@ -545,6 +605,7 @@ TEST(SysMemInfo, TestReadSlabInfoEmptyFile) {
 }
 
 TEST(SysMemInfo, TestReadSlabInfoMalformedHeader) {
+    SUPPRESS_EXPECTED_LOGS();
     std::string slabinfo = "slabinfo - version: 2\n";
     TemporaryFile tf;
     ASSERT_TRUE(tf.fd != -1);
@@ -566,4 +627,99 @@ TEST(SysMemInfo, TestReadSlabInfoOnlyHeader) {
     std::unordered_map<std::string, SlabCacheStats> slab_cache_stats;
     // Verifies that a file with only a header fails gracefully when trying to read the second line.
     ASSERT_FALSE(ReadSlabInfo(&slab_cache_stats, file));
+}
+
+// Verifies the ReadMemInfo overload that outputs to a std::vector of uint64_t.
+TEST(SysMemInfo, TestReadMemInfoVectorOverload) {
+    std::string meminfo = R"meminfo(MemTotal:        3019740 kB
+MemFree:         1809728 kB
+)meminfo";
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(meminfo, tf.fd));
+
+    SysMemInfo mi;
+    std::vector<uint64_t> mem;
+    ASSERT_TRUE(mi.ReadMemInfo(&mem, tf.path));
+
+    // Verify that the vector size matches default tags size and correct values are loaded
+    ASSERT_EQ(mem.size(), SysMemInfo::kDefaultSysMemInfoTags.size());
+    EXPECT_EQ(mem[MEMINFO_TOTAL], 3019740);
+    EXPECT_EQ(mem[MEMINFO_FREE], 1809728);
+}
+
+// Verifies the SysMemInfo::ReadVmallocInfo member function.
+TEST(SysMemInfo, TestReadVmallocInfoMember) {
+    std::string exec_dir = ::android::base::GetExecutableDirectory();
+    std::string original_procfs = get_procfs_dir();
+    set_procfs_dir(exec_dir + "/testdata/proc");
+
+    SysMemInfo mi;
+    uint64_t vmalloc_used = mi.ReadVmallocInfo();
+    EXPECT_EQ(vmalloc_used, 103292928);
+
+    set_procfs_dir(original_procfs);
+}
+
+// Verifies that ReadMemInfo fails gracefully when given a nonexistent path.
+TEST(SysMemInfo, TestReadMemInfoInvalidPath) {
+    SUPPRESS_EXPECTED_LOGS();
+    SysMemInfo mi;
+    // Passing a nonexistent path should return false
+    ASSERT_FALSE(mi.ReadMemInfo("/nonexistent/path"));
+}
+
+// Verifies that ReadMemInfo fails gracefully when trying to read a directory path.
+TEST(SysMemInfo, TestReadMemInfoDirectoryPath) {
+    SUPPRESS_EXPECTED_LOGS();
+    SysMemInfo mi;
+    // Reading from a directory path should cause read() to return -1, returning false gracefully
+    ASSERT_FALSE(mi.ReadMemInfo("/proc"));
+}
+
+// Verifies that ReadMemInfo fails gracefully when a matched tag contains malformed/unparseable
+// values.
+TEST(SysMemInfo, TestReadMemInfoMalformedLine) {
+    SUPPRESS_EXPECTED_LOGS();
+    std::string meminfo = "MemTotal:   invalid_value kB\n";
+    TemporaryFile tf;
+    ASSERT_TRUE(tf.fd != -1);
+    ASSERT_TRUE(::android::base::WriteStringToFd(meminfo, tf.fd));
+
+    SysMemInfo mi;
+    // Parsing a matched tag with a non-numeric value should fail early and return false
+    ASSERT_FALSE(mi.ReadMemInfo(tf.path));
+}
+
+// Verifies that Zram discovery fails gracefully when both memory status files are missing.
+TEST(SysMemInfo, TestMemZramDeviceMissingStatusFiles) {
+    SUPPRESS_EXPECTED_LOGS();
+    TemporaryDir td;
+    SysMemInfo mi;
+    // Directory contains neither mm_stat nor mem_used_total, should return 0
+    EXPECT_EQ(mi.mem_zram_kb(td.path), 0);
+}
+
+// Verifies that Zram discovery fails gracefully when mm_stat is malformed.
+TEST(SysMemInfo, TestMemZramDeviceMalformedMmStat) {
+    SUPPRESS_EXPECTED_LOGS();
+    TemporaryDir td;
+    std::string mm_stat_path = std::string(td.path) + "/mm_stat";
+    // mm_stat has only 2 values instead of 3, parsing should fail
+    ASSERT_TRUE(::android::base::WriteStringToFile("100 200", mm_stat_path));
+
+    SysMemInfo mi;
+    EXPECT_EQ(mi.mem_zram_kb(td.path), 0);
+}
+
+// Verifies that Zram discovery fails gracefully when mem_used_total is malformed/overflows.
+TEST(SysMemInfo, TestMemZramDeviceMalformedMemUsedTotal) {
+    SUPPRESS_EXPECTED_LOGS();
+    TemporaryDir td;
+    std::string mem_used_total_path = std::string(td.path) + "/mem_used_total";
+    // mem_used_total contains a malformed value, causing parsing to return 0
+    ASSERT_TRUE(::android::base::WriteStringToFile("invalid_value", mem_used_total_path));
+
+    SysMemInfo mi;
+    EXPECT_EQ(mi.mem_zram_kb(td.path), 0);
 }

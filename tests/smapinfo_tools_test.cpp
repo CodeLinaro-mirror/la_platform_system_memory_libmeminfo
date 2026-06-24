@@ -39,6 +39,7 @@
 #include <meminfo_private.h>
 #include <processrecord.h>
 #include <smapinfo.h>
+#include "meminfo_private.h"
 
 namespace fs = std::filesystem;
 
@@ -121,12 +122,19 @@ class SmapinfoToolsTest : public ::testing::Test {
         // Redirect libmeminfo global procfs base path to our mock proc directory
         original_procfs_ = android::meminfo::get_procfs_dir();
         android::meminfo::set_procfs_dir(dest_proc);
+
+        // Redirect global sysfs to ensure deterministic ZRAM compression ratio parsing
+        original_sysfs_ = android::meminfo::get_sysfs_dir();
+        android::meminfo::set_sysfs_dir(src_testdata + "/sys");
     }
 
     /**
-     * @brief Restores the original procfs path.
+     * @brief Restores the original procfs and sysfs paths.
      */
-    void TearDown() override { android::meminfo::set_procfs_dir(original_procfs_); }
+    void TearDown() override {
+        android::meminfo::set_procfs_dir(original_procfs_);
+        android::meminfo::set_sysfs_dir(original_sysfs_);
+    }
 
     /**
      * @brief Reconstructs a virtual pagemap file as a sparse file.
@@ -210,6 +218,7 @@ class SmapinfoToolsTest : public ::testing::Test {
 
     TemporaryDir temp_dir_;        // Unique temporary directory acting as mock /proc
     std::string original_procfs_;  // Backup of original libmeminfo procfs path
+    std::string original_sysfs_;   // Backup of original libmeminfo sysfs path
 };
 
 /**

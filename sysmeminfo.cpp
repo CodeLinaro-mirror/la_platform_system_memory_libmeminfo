@@ -154,7 +154,7 @@ bool SysMemInfo::ReadMemInfo(const char* path, size_t ntags, const std::string_v
                 char* endptr = nullptr;
                 uint64_t val = strtoull(p, &endptr, 10);
                 if (p == endptr) {
-                    PLOG(ERROR) << "Failed to parse line:" << lineno + 1 << " in file: " << path;
+                    LOG(ERROR) << "Failed to parse line:" << lineno + 1 << " in file: " << path;
                     return false;
                 }
                 store_val(tag, val);
@@ -211,7 +211,7 @@ bool SysMemInfo::MemZramDevice(const char* zram_dev, uint64_t* mem_zram_dev) con
         // only if we do have mmstat, use it. Otherwise, fall through to trying out the old
         // 'mem_used_total'
         if (fscanf(mmstat_fp.get(), "%*" SCNu64 " %*" SCNu64 " %" SCNu64, mem_zram_dev) != 1) {
-            PLOG(ERROR) << "Malformed mm_stat file in: " << zram_dev;
+            LOG(ERROR) << "Malformed mm_stat file in: " << zram_dev;
             return false;
         }
         return true;
@@ -222,7 +222,7 @@ bool SysMemInfo::MemZramDevice(const char* zram_dev, uint64_t* mem_zram_dev) con
                 ::android::base::StringPrintf("%s/mem_used_total", zram_dev), &content)) {
         *mem_zram_dev = strtoull(content.c_str(), NULL, 10);
         if (*mem_zram_dev == ULLONG_MAX) {
-            PLOG(ERROR) << "Malformed mem_used_total file for zram dev: " << zram_dev
+            LOG(ERROR) << "Malformed mem_used_total file for zram dev: " << zram_dev
                         << " content: " << content;
             return false;
         }
@@ -278,7 +278,7 @@ bool SysMemInfo::GetTotalMemCompacted(const char* zram_dev, uint64_t* out_mem_co
 
         if (fscanf(mmstat_fp.get(), "%" SCNu64 "%" SCNu64, &uncompressed_size_bytes,
                    &compressed_size_bytes) != 2) {
-            PLOG(ERROR) << "Malformed mm_stat file in: " << zram_dev;
+            LOG(ERROR) << "Malformed mm_stat file in: " << zram_dev;
             *out_mem_compacted = 0;
             return false;
         }
@@ -338,7 +338,7 @@ static bool ReadSysfsFile(const std::string& path, uint64_t* value) {
 
     *value = strtoull(content.c_str(), NULL, 10);
     if (*value == ULLONG_MAX) {
-        PLOG(ERROR) << "Invalid file format: " << path;
+        LOG(ERROR) << "Invalid file format: " << path;
         return false;
     }
 
@@ -627,13 +627,13 @@ static bool getSlabCacheTotalMemUsage(const std::string& name,
 
     unsigned long pagesPerSlab = strtoul(slabCells[kPagesPerSlabIdx].c_str(), nullptr, 10);
     if (pagesPerSlab == ULONG_MAX) {
-        PLOG(ERROR) << "Failed to parse pages per slab cell for slab cache: " << name;
+        LOG(ERROR) << "Failed to parse pages per slab cell for slab cache: " << name;
         return false;
     }
 
     unsigned long numSlabs = strtoul(slabCells[kNumSlabsIdx].c_str(), nullptr, 10);
     if (numSlabs == ULONG_MAX) {
-        PLOG(ERROR) << "Failed to parse number of slabs for slab cache: " << name;
+        LOG(ERROR) << "Failed to parse number of slabs for slab cache: " << name;
         return false;
     }
 
@@ -645,7 +645,7 @@ static bool validateSlabInfoVersion(std::ifstream& slabInfoFile) {
     std::string versionLine;
 
     if (!std::getline(slabInfoFile, versionLine)) {
-        PLOG(ERROR) << "Failed to read slabinfo header";
+        LOG(ERROR) << "Failed to read slabinfo header";
         return false;
     }
 
@@ -679,7 +679,7 @@ bool ReadSlabInfo(std::unordered_map<std::string, SlabCacheStats>* out,
     std::string redirected_path = redirect_path(slabInfoPath);
     std::ifstream slabInfoFile(redirected_path);
     if (!slabInfoFile) {
-        PLOG(ERROR) << "Failed to read slabinfo file: " << redirected_path;
+        LOG(ERROR) << "Failed to read slabinfo file: " << redirected_path;
         return false;
     }
 

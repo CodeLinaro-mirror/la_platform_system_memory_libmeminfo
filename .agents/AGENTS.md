@@ -422,6 +422,15 @@ The following rules must be followed during the development session:
     *   Anytime code modifications are done in this project, `AGENT.md` **must** be updated
         to reflect the code changes and ensure the documentation remains fully up-to-date
         with the current state of the `libmeminfo` code, APIs, and test suite.
+8.  **Host-Side Testing Requirement**:
+    *   All new features, bug fixes, and core library modifications **must** be
+        accompanied by valid host-side tests (`cc_test_host`) to ensure
+        execution portability across both Android device and Linux host runners.
+    *   Any newly added tests must be integrated into `libmeminfo_host_test` in
+        `tests/Android.bp` and validated using `atest libmeminfo_host_test`.
+    *   Ensure that tests utilize mocked system paths (via `set_procfs_dir()`,
+        `set_sysfs_dir()`) and stashed data (`testdata/`) where appropriate,
+        fully avoiding live device dependencies.
 
 ----------------------------------------------------------------------------------------------------
 
@@ -524,4 +533,64 @@ For tools that do not support reading from custom files via CLI options:
     The `smapinfo_tools_test.cpp` file contains offline tests for all tools (`procrank`, `procmem`,
     `librank`, `wsstop`) that mock the entire `/proc` and `/sys` filesystems using stashed database
     paths (via `set_procfs_dir()` / `set_sysfs_dir()`), ensuring exact calculation match.
+
+----------------------------------------------------------------------------------------------------
+
+## Test Suite Execution Instructions
+
+Agents and developers can execute the `libmeminfo` test suite on both the host
+workstation and target Android devices using either the automated `atest`
+harness or raw manual Soong/ADB workflows.
+
+### 1. Host-Side Testing (`libmeminfo_host_test`)
+
+Host tests execute entirely offline on the local Linux workstation using stashed
+synthetic mock data, bypassing device flashing and ADB overhead.
+
+#### With `atest` Harness (Recommended)
+```bash
+# Execute the entire host test suite
+atest libmeminfo_host_test
+```
+
+#### Without `atest` Harness (Manual Soong Execution)
+```bash
+# Sourced from project root
+source build/envsetup.sh && lunch aosp_arm64-trunk_staging-eng
+
+# Build the host test binary explicitly
+m libmeminfo_host_test
+
+# Execute the locally compiled native test binary
+./out/host/linux-x86/nativetest64/libmeminfo_host_test/libmeminfo_host_test
+```
+
+### 2. Device-Side Testing (`libmeminfo_test`)
+
+Device tests validate live kernel parsing routines and `/proc` interactions
+directly on an active Android physical device or Cuttlefish emulator. Requires
+root access (`adb root`).
+
+#### With `atest` Harness (Recommended)
+```bash
+# Execute on the default connected ADB device
+atest libmeminfo_test
+```
+
+#### Without `atest` Harness (Manual Push & Run)
+```bash
+# Sourced from project root
+source build/envsetup.sh && lunch <target_device_combo>
+
+# Build the device test binary explicitly
+m libmeminfo_test
+
+# Push the test binary and mock data to the device
+adb root
+adb remount
+adb sync data
+
+# Execute the test explicitly on the target device
+adb shell /data/nativetest64/libmeminfo_test/libmeminfo_test
+```
 
