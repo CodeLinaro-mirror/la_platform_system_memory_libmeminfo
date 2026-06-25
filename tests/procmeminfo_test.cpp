@@ -879,7 +879,7 @@ TEST(ProcMemInfo, ForEachVmaFromFileErrorTest) {
 
 TEST(ProcMemInfo, WssTest) {
     SKIP_IF_NOT_ROOT();
-    ProcMemInfo proc_mem(pid, true);
+    ProcMemInfo proc_mem(getppid(), true);
     const MemUsage& wss = proc_mem.Wss();
     EXPECT_GT(wss.vss, 0);
 }
