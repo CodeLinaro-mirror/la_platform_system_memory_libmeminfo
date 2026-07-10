@@ -14,17 +14,18 @@
  * limitations under the License.
  */
 
-#include <format>
 #include <set>
 
+#include <android-base/strings.h>
 #include <meminfo_private.h>
 
 namespace android {
 namespace meminfo {
 
 bool ExtractAndroidHeapStats(int pid, AndroidHeapStats* stats, bool* foundSwapPss,
-                            AndroidBitmapStats* bitmap_stats) {
-    std::string smaps_path = std::format("{}/{}/smaps", get_procfs_dir(), pid);
+                             AndroidBitmapStats* bitmap_stats) {
+    std::string smaps_path =
+            ::android::base::StrCat(get_procfs_dir(), "/", std::to_string(pid), "/smaps");
     return ExtractAndroidHeapStatsFromFile(smaps_path, stats, foundSwapPss, bitmap_stats);
 }
 
