@@ -32,6 +32,7 @@
 #include <android-base/file.h>
 #include <android-base/parseint.h>
 #include <android-base/stringprintf.h>
+#include <android-base/strings.h>
 #include <meminfo/sysmeminfo.h>
 #include "../../meminfo_private.h"
 
@@ -172,8 +173,8 @@ static bool populate_procs(struct params* params, uint64_t pgflags, uint64_t pgf
             // Check to see if the process is still around, skip the process if the proc
             // directory is inaccessible. It was most likely killed while creating the process
             // record.
-            std::string procdir =
-                    StringPrintf("%s/%d", ::android::meminfo::get_procfs_dir().c_str(), pid);
+            std::string procdir = ::android::base::StrCat(
+                    ::android::meminfo::get_procfs_dir(), "/", std::to_string(pid));
             if (access(procdir.c_str(), F_OK | R_OK)) continue;
 
             // Warn if we failed to gather process stats even while it is still alive.
@@ -295,16 +296,14 @@ static void print_totals(struct params* params, std::ostream& out) {
 static void print_sysmeminfo(struct params* params, const ::android::meminfo::SysMemInfo& smi,
                              std::ostream& out) {
     if (params->swap_enabled) {
-        out << StringPrintf("ZRAM: %" PRIu64 "K physical used for %" PRIu64 "K in swap (%" PRIu64
-                            "K total swap)\n",
-                            smi.mem_zram_kb(), (smi.mem_swap_kb() - smi.mem_swap_free_kb()),
-                            smi.mem_swap_kb());
+        out << "ZRAM: " << smi.mem_zram_kb() << "K physical used for "
+            << (smi.mem_swap_kb() - smi.mem_swap_free_kb()) << "K in swap (" << smi.mem_swap_kb()
+            << "K total swap)\n";
     }
 
-    out << StringPrintf(" RAM: %" PRIu64 "K total, %" PRIu64 "K free, %" PRIu64
-                        "K buffers, %" PRIu64 "K cached, %" PRIu64 "K shmem, %" PRIu64 "K slab\n",
-                        smi.mem_total_kb(), smi.mem_free_kb(), smi.mem_buffers_kb(),
-                        smi.mem_cached_kb(), smi.mem_shmem_kb(), smi.mem_slab_kb());
+    out << " RAM: " << smi.mem_total_kb() << "K total, " << smi.mem_free_kb() << "K free, "
+        << smi.mem_buffers_kb() << "K buffers, " << smi.mem_cached_kb() << "K cached, "
+        << smi.mem_shmem_kb() << "K shmem, " << smi.mem_slab_kb() << "K slab\n";
 }
 
 static void add_to_totals(struct params* params, ProcessRecord& proc,
@@ -1239,7 +1238,8 @@ static void call_smaps_of_all_processes(const std::string& filename, bool terse,
                                         std::map<pid_t, ProcessRecord>& processrecords,
                                         std::ostream& out, std::ostream& err) {
     for (const auto& [pid, record] : processrecords) {
-        std::string showmap_title = StringPrintf("SHOW MAP %d: %s", pid, record.cmdline().c_str());
+        std::string showmap_title =
+                ::android::base::StrCat("SHOW MAP ", std::to_string(pid), ": ", record.cmdline());
 
         auto showmap_start = std::chrono::steady_clock::now();
         print_section_start(showmap_title, out);

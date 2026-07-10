@@ -42,13 +42,10 @@ static void print_header(std::ostream& out) {
     const char* addr1 = "           start              end ";
     const char* addr2 = "            addr             addr ";
 
-    out << ::android::base::StringPrintf(
-            "%s  virtual                        shared    shared   private   private\n", addr1);
-    out << ::android::base::StringPrintf(
-            "%s     size       RSS       PSS     clean     dirty     clean     dirty      swap   "
-            "swapPSS",
-            addr2);
-    out << " object\n";
+    out << addr1 << "  virtual                        shared    shared   private   private\n";
+    out << addr2
+        << "     size       RSS       PSS     clean     dirty     clean     dirty      swap   "
+           "swapPSS object\n";
 }
 
 static void print_divider(std::ostream& out) {

@@ -32,7 +32,7 @@
 
 #include <android-base/file.h>
 #include <android-base/properties.h>
-#include <android-base/stringprintf.h>
+#include <android-base/strings.h>
 
 #include <meminfo_private.h>
 
@@ -472,14 +472,13 @@ class DmabufHeapStats : public ::testing::Test {
 };
 
 TEST_F(DmabufHeapStats, TestDmabufHeapTotalExportedKb) {
-    using android::base::StringPrintf;
     uint64_t size;
 
     auto system_heap_path = heap_root_path / "system";
     ASSERT_TRUE(android::base::WriteStringToFile("test", system_heap_path));
 
     for (unsigned int inode_number = 74831; inode_number < 74841; inode_number++) {
-        auto buffer_path = sysfs_buffer_stats_path / StringPrintf("%u", inode_number);
+        auto buffer_path = sysfs_buffer_stats_path / std::to_string(inode_number);
         ASSERT_TRUE(fs::create_directories(buffer_path));
 
         auto buffer_size_path = buffer_path / "size";

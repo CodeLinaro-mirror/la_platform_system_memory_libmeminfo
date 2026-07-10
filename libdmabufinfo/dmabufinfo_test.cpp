@@ -188,10 +188,8 @@ class DmaBufSysfsStatsParser : public ::testing::Test {
 };
 
 TEST_F(DmaBufSysfsStatsParser, TestReadDmaBufSysfsStats) {
-    using android::base::StringPrintf;
-
     for (unsigned int inode_number = 74831; inode_number < 74841; inode_number++) {
-        auto buffer_path = buffer_stats_path / StringPrintf("%u", inode_number);
+        auto buffer_path = buffer_stats_path / std::to_string(inode_number);
         ASSERT_TRUE(fs::create_directories(buffer_path));
 
         auto buffer_size_path = buffer_path / "size";
@@ -236,7 +234,7 @@ class DmaBufProcessStatsTest : public ::testing::Test {
         procfs_path = fs::current_path() / "proc";
         ASSERT_TRUE(fs::create_directory(dmabuf_sysfs_path));
         ASSERT_TRUE(fs::create_directory(procfs_path));
-        pid_path = procfs_path / android::base::StringPrintf("%d", pid);
+        pid_path = procfs_path / std::to_string(pid);
         ASSERT_TRUE(fs::create_directories(pid_path));
         pid_fdinfo_path = pid_path / "fdinfo";
         ASSERT_TRUE(fs::create_directories(pid_fdinfo_path));
@@ -247,22 +245,23 @@ class DmaBufProcessStatsTest : public ::testing::Test {
     }
 
     void AddFdInfo(unsigned int inode, unsigned int size, bool is_dmabuf) {
-        std::string dmabuf_fdinfo = android::base::StringPrintf(
-                "size:\t%u\ncount:\t1\nexp_name:\t%s\n", size, exporter.c_str());
+        std::string dmabuf_fdinfo = android::base::StrCat(
+                "size:\t", std::to_string(size), "\ncount:\t1\nexp_name:\t", exporter, "\n");
         std::string fdinfo =
-                android::base::StringPrintf("pos:\t21\nflags:\t0032\nmnt_id:\t02\nino:\t%u\n%s",
-                                            inode, (is_dmabuf) ? dmabuf_fdinfo.c_str() : "");
+                android::base::StrCat("pos:\t21\nflags:\t0032\nmnt_id:\t02\nino:\t",
+                                      std::to_string(inode), "\n",
+                                      (is_dmabuf) ? dmabuf_fdinfo : "");
 
-        auto fdinfo_file_path = pid_fdinfo_path / android::base::StringPrintf("%d", fd++);
+        auto fdinfo_file_path = pid_fdinfo_path / std::to_string(fd++);
         ASSERT_TRUE(android::base::WriteStringToFile(fdinfo, fdinfo_file_path));
     }
 
     void AddSysfsDmaBufStats(unsigned int inode, unsigned int size) {
-        auto buffer_path = dmabuf_sysfs_path / android::base::StringPrintf("%u", inode);
+        auto buffer_path = dmabuf_sysfs_path / std::to_string(inode);
         ASSERT_TRUE(fs::create_directory(buffer_path));
 
         auto size_path = buffer_path / "size";
-        ASSERT_TRUE(android::base::WriteStringToFile(android::base::StringPrintf("%u", size),
+        ASSERT_TRUE(android::base::WriteStringToFile(std::to_string(size),
                                                      size_path));
 
         auto exporter_path = buffer_path / "exporter_name";

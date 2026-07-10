@@ -31,7 +31,7 @@
 #include <string>
 #include <vector>
 
-#include <android-base/stringprintf.h>
+#include <android-base/strings.h>
 #include <dmabufinfo/dmabuf_per_buffer_stats.h>
 #include <dmabufinfo/dmabufinfo.h>
 #include <meminfo/procmeminfo.h>
@@ -60,7 +60,7 @@ std::unique_ptr<DmabufOutputHelper> outputHelper;
 }
 
 static std::string GetProcessComm(const pid_t pid) {
-    std::string pid_path = android::base::StringPrintf("/proc/%d/comm", pid);
+    std::string pid_path = android::base::StrCat("/proc/", std::to_string(pid), "/comm");
     std::ifstream in{pid_path};
     if (!in) return std::string("N/A");
     std::string line;

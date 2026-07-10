@@ -29,7 +29,6 @@
 #include <memory>
 #include <string>
 
-#include <android-base/stringprintf.h>
 #include <android-base/strings.h>
 #include <meminfo/procmeminfo.h>
 #include <meminfo_private.h>
@@ -117,7 +116,7 @@ int main(int argc, char* argv[]) {
             usage(EXIT_FAILURE);
         }
         // run_showmap will read directly from this file and ignore the pid argument.
-        filename = ::android::base::StringPrintf("/proc/%d/smaps", pid);
+        filename = ::android::base::StrCat("/proc/", std::to_string(pid), "/smaps");
     }
 
     bool success = ::android::smapinfo::run_showmap(pid, filename, terse, verbose, show_addr, quiet,

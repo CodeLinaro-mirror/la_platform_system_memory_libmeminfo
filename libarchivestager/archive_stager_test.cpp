@@ -15,7 +15,6 @@
  */
 
 #include <android-base/file.h>
-#include <android-base/stringprintf.h>
 #include <android-base/strings.h>
 #include <archivestager/archive_stager.h>
 #include <gtest/gtest.h>

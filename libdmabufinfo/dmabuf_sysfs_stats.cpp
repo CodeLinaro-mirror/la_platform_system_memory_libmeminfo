@@ -27,7 +27,6 @@
 #include <android-base/file.h>
 #include <android-base/logging.h>
 #include <android-base/parseint.h>
-#include <android-base/stringprintf.h>
 #include <android-base/strings.h>
 
 namespace android {
@@ -64,8 +63,8 @@ bool GetDmabufSysfsStats(DmabufPerBufferStats& stats, const std::string& dmabuf_
     while ((dent = readdir(dir.get()))) {
         if (!strcmp(dent->d_name, ".") || !strcmp(dent->d_name, "..")) continue;
 
-        std::string buf_entry_path = ::android::base::StringPrintf(
-                "%s/%s", dmabuf_sysfs_stats_path.c_str(), dent->d_name);
+        std::string buf_entry_path =
+                ::android::base::StrCat(dmabuf_sysfs_stats_path, "/", dent->d_name);
 
         struct DmabufInfo info = {};
 
