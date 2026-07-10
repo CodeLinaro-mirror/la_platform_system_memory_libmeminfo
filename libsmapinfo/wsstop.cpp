@@ -21,12 +21,12 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <iomanip>
 #include <memory>
 #include <ostream>
 #include <string>
 #include <vector>
 
-#include <android-base/stringprintf.h>
 #include <meminfo/pageacct.h>
 #include <meminfo/procmeminfo.h>
 #include <smapinfo.h>
@@ -56,13 +56,12 @@ static void print_divider(std::ostream& out) {
 }
 
 static void print_vma(const Vma& v, std::ostream& out) {
-    out << ::android::base::StringPrintf("%16" PRIx64 " %16" PRIx64 " ", v.start, v.end);
-    out << ::android::base::StringPrintf(
-            "%8" PRIu64 "K %8" PRIu64 "K %8" PRIu64 "K %8" PRIu64 "K %8" PRIu64 "K %8" PRIu64
-            "K %8" PRIu64 "K %8" PRIu64 "K %8" PRIu64 "K ",
-            v.usage.vss, v.usage.rss, v.usage.pss, v.usage.shared_clean, v.usage.shared_dirty,
-            v.usage.private_clean, v.usage.private_dirty, v.usage.swap, v.usage.swap_pss);
-    out << v.name << "\n";
+    out << std::hex << std::setw(16) << v.start << " " << std::setw(16) << v.end << " " << std::dec;
+    out << std::setw(8) << v.usage.vss << "K " << std::setw(8) << v.usage.rss << "K "
+        << std::setw(8) << v.usage.pss << "K " << std::setw(8) << v.usage.shared_clean << "K "
+        << std::setw(8) << v.usage.shared_dirty << "K " << std::setw(8) << v.usage.private_clean
+        << "K " << std::setw(8) << v.usage.private_dirty << "K " << std::setw(8) << v.usage.swap
+        << "K " << std::setw(8) << v.usage.swap_pss << "K " << v.name << "\n";
 }
 
 static bool same_vma(const Vma& cur, const Vma& last) {
