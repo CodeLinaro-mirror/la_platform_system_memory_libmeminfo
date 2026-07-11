@@ -43,7 +43,6 @@
 #include <android-base/logging.h>
 #include <android-base/parseint.h>
 #include <android-base/strings.h>
-#include <android-base/stringprintf.h>
 #include <android-base/unique_fd.h>
 #include <dmabufinfo/dmabuf_per_buffer_stats.h>
 
@@ -186,7 +185,8 @@ uint64_t SysMemInfo::mem_zram_kb(const char* zram_dev_cstr) const {
     constexpr uint32_t kMaxZramDevices = 256;
     for (uint32_t i = 0; i < kMaxZramDevices; i++) {
         // Redirect /sys/block/zram<id> to the configured mock sysfs directory for offline testing.
-        std::string zram_dev_abspath = ::android::base::StringPrintf("%s/block/zram%u/", get_sysfs_dir().c_str(), i);
+        std::string zram_dev_abspath =
+                ::android::base::StrCat(get_sysfs_dir(), "/block/zram", std::to_string(i), "/");
         if (access(zram_dev_abspath.c_str(), F_OK)) {
             // We assume zram devices appear in range 0-255 and appear always in sequence
             // under /sys/block. So, stop looking for them once we find one is missing.
@@ -205,7 +205,7 @@ uint64_t SysMemInfo::mem_zram_kb(const char* zram_dev_cstr) const {
 }
 
 bool SysMemInfo::MemZramDevice(const char* zram_dev, uint64_t* mem_zram_dev) const {
-    std::string mmstat = ::android::base::StringPrintf("%s/%s", zram_dev, "mm_stat");
+    std::string mmstat = ::android::base::StrCat(zram_dev, "/mm_stat");
     auto mmstat_fp = std::unique_ptr<FILE, decltype(&fclose)>{fopen(mmstat.c_str(), "re"), fclose};
     if (mmstat_fp != nullptr) {
         // only if we do have mmstat, use it. Otherwise, fall through to trying out the old
@@ -218,8 +218,8 @@ bool SysMemInfo::MemZramDevice(const char* zram_dev, uint64_t* mem_zram_dev) con
     }
 
     std::string content;
-    if (::android::base::ReadFileToString(
-                ::android::base::StringPrintf("%s/mem_used_total", zram_dev), &content)) {
+        if (::android::base::ReadFileToString(::android::base::StrCat(zram_dev, "/mem_used_total"),
+                                              &content)) {
         *mem_zram_dev = strtoull(content.c_str(), NULL, 10);
         if (*mem_zram_dev == ULLONG_MAX) {
             LOG(ERROR) << "Malformed mem_used_total file for zram dev: " << zram_dev
@@ -249,7 +249,7 @@ uint64_t SysMemInfo::mem_compacted_kb(const char* zram_dev_cstr) {
     for (uint32_t i = 0; i < kMaxZramDevices; i++) {
         // Redirect /sys/block/zram<id> to the configured mock sysfs directory for offline testing.
         std::string zram_dev_abspath =
-                ::android::base::StringPrintf("%s/block/zram%u/", get_sysfs_dir().c_str(), i);
+                ::android::base::StrCat(get_sysfs_dir(), "/block/zram", std::to_string(i), "/");
         if (access(zram_dev_abspath.c_str(), F_OK)) {
             // We assume zram devices appear in range 0-255 and appear always in sequence
             // under /sys/block. So, stop looking for them once we find one is missing.
@@ -270,7 +270,7 @@ uint64_t SysMemInfo::mem_compacted_kb(const char* zram_dev_cstr) {
 // Returns the total memory compacted in bytes which corresponds to the following formula
 // compacted memory = uncompressed memory size - compressed memory size
 bool SysMemInfo::GetTotalMemCompacted(const char* zram_dev, uint64_t* out_mem_compacted) {
-    std::string mmstat = ::android::base::StringPrintf("%s/%s", zram_dev, "mm_stat");
+    std::string mmstat = ::android::base::StrCat(zram_dev, "/mm_stat");
     auto mmstat_fp = std::unique_ptr<FILE, decltype(&fclose)>{fopen(mmstat.c_str(), "re"), fclose};
     if (mmstat_fp != nullptr) {
         uint64_t uncompressed_size_bytes;
@@ -559,17 +559,13 @@ bool ReadKernelCmaUsageKb(uint64_t* size, const std::string& cma_stats_sysfs_pat
         if (!strcmp(dent->d_name, ".") || !strcmp(dent->d_name, "..")) continue;
 
         uint64_t allocPagesSuccess;
-        std::string allocPagesSuccessPath = ::android::base::StringPrintf(
-                                                "%s/%s/alloc_pages_success",
-                                                cma_stats_sysfs_path.c_str(),
-                                                dent->d_name);
+        std::string allocPagesSuccessPath = ::android::base::StrCat(
+                cma_stats_sysfs_path, "/", dent->d_name, "/alloc_pages_success");
         if (!ReadSysfsFile(allocPagesSuccessPath, &allocPagesSuccess)) return false;
 
         uint64_t releasePagesSuccess;
-        std::string releasePagesSuccessPath = ::android::base::StringPrintf(
-                                                "%s/%s/release_pages_success",
-                                                cma_stats_sysfs_path.c_str(),
-                                                dent->d_name);
+        std::string releasePagesSuccessPath = ::android::base::StrCat(
+                cma_stats_sysfs_path, "/", dent->d_name, "/release_pages_success");
         if (!ReadSysfsFile(releasePagesSuccessPath, &releasePagesSuccess)) return false;
 
         totalKernelCmaUsageKb += allocPagesSuccess - releasePagesSuccess;

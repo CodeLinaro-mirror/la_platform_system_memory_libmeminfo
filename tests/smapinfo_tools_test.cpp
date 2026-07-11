@@ -31,7 +31,6 @@
 
 #include <android-base/file.h>
 #include <android-base/logging.h>
-#include <android-base/stringprintf.h>
 #include <android-base/strings.h>
 #include <meminfo/pageacct.h>
 #include <meminfo/procmeminfo.h>

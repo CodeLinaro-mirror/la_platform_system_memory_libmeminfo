@@ -22,12 +22,12 @@
 
 #include <algorithm>
 #include <functional>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <string>
 #include <vector>
 
-#include <android-base/stringprintf.h>
 #include <meminfo/procmeminfo.h>
 #include <smapinfo.h>
 
@@ -40,39 +40,43 @@ using MemUsage = ::android::meminfo::MemUsage;
 
 static void print_separator(std::stringstream& ss, bool show_wss) {
     if (show_wss) {
-        ss << ::android::base::StringPrintf("%7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %s\n",
-                                            "-------", "-------", "-------", "-------", "-------",
-                                            "-------", "-------", "-------", "-------", "");
+        ss << "-------  -------  -------  -------  -------  -------  -------  -------  -------\n";
         return;
     }
-    ss << ::android::base::StringPrintf("%7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %s\n",
-                                        "-------", "-------", "-------", "-------", "-------",
-                                        "-------", "-------", "-------", "-------", "-------", "");
+    ss << "-------  -------  -------  -------  -------  -------  -------  -------  -------  "
+          "-------\n";
 }
 
 static void print_header(std::stringstream& ss, bool show_wss) {
     if (show_wss) {
-        ss << ::android::base::StringPrintf("%7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %s\n",
-                                            "WRss", "WPss", "WUss", "WShCl", "WShDi", "WPrCl",
-                                            "WPrDi", "THP", "Flags", "Name");
+        ss << std::setw(7) << "WRss" << "  " << std::setw(7) << "WPss" << "  "
+           << std::setw(7) << "WUss" << "  " << std::setw(7) << "WShCl" << "  "
+           << std::setw(7) << "WShDi" << "  " << std::setw(7) << "WPrCl" << "  "
+           << std::setw(7) << "WPrDi" << "  " << std::setw(7) << "THP" << "  "
+           << std::setw(7) << "Flags" << "  Name\n";
     } else {
-        ss << ::android::base::StringPrintf(
-                "%7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %7s  %s\n", "Vss", "Rss", "Pss",
-                "Uss", "ShCl", "ShDi", "PrCl", "PrDi", "THP", "Flags", "Name");
+        ss << std::setw(7) << "Vss" << "  " << std::setw(7) << "Rss" << "  "
+           << std::setw(7) << "Pss" << "  " << std::setw(7) << "Uss" << "  "
+           << std::setw(7) << "ShCl" << "  " << std::setw(7) << "ShDi" << "  "
+           << std::setw(7) << "PrCl" << "  " << std::setw(7) << "PrDi" << "  "
+           << std::setw(7) << "THP" << "  " << std::setw(7) << "Flags" << "  Name\n";
     }
     print_separator(ss, show_wss);
 }
 
 static void print_stats(std::stringstream& ss, const MemUsage& stats, bool show_wss) {
     if (!show_wss) {
-        ss << ::android::base::StringPrintf("%6" PRIu64 "K  ", stats.vss);
+        ss << std::setw(6) << stats.vss << "K  ";
     }
 
-    ss << ::android::base::StringPrintf(
-            "%6" PRIu64 "K  %6" PRIu64 "K  %6" PRIu64 "K  %6" PRIu64 "K  %6" PRIu64 "K  %6" PRIu64
-            "K  %6" PRIu64 "K  %6" PRIu64 "K ",
-            stats.rss, stats.pss, stats.uss, stats.shared_clean, stats.shared_dirty,
-            stats.private_clean, stats.private_dirty, stats.thp);
+    ss << std::setw(6) << stats.rss << "K  "
+       << std::setw(6) << stats.pss << "K  "
+       << std::setw(6) << stats.uss << "K  "
+       << std::setw(6) << stats.shared_clean << "K  "
+       << std::setw(6) << stats.shared_dirty << "K  "
+       << std::setw(6) << stats.private_clean << "K  "
+       << std::setw(6) << stats.private_dirty << "K  "
+       << std::setw(6) << stats.thp << "K ";
 }
 
 static int show(const MemUsage& proc_stats, const std::vector<Vma>& maps, bool show_wss,
@@ -93,7 +97,7 @@ static int show(const MemUsage& proc_stats, const std::vector<Vma>& maps, bool s
         if (vma.flags & PROT_WRITE) flags_str[1] = 'w';
         if (vma.flags & PROT_EXEC) flags_str[2] = 'x';
 
-        ss << ::android::base::StringPrintf("%7s  ", flags_str.c_str()) << vma.name << std::endl;
+        ss << std::setw(7) << flags_str << "  " << vma.name << "\n";
     }
     print_separator(ss, show_wss);
     print_stats(ss, proc_stats, show_wss);

@@ -18,7 +18,6 @@
 #include <linux/oom.h>
 #include <stdlib.h>
 
-#include <format>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -48,7 +47,8 @@ ProcessRecord::ProcessRecord(pid_t pid, bool get_wss, uint64_t pgflags, uint64_t
       zswap_(0) {
     // cmdline_ only needs to be populated if this record will be used by procrank/librank.
     if (get_cmdline) {
-        std::string fname = std::format("{}/{}/cmdline", ::android::meminfo::get_procfs_dir(), pid);
+        std::string fname = ::android::base::StrCat(
+                ::android::meminfo::get_procfs_dir(), "/", std::to_string(pid), "/cmdline");
         if (!::android::base::ReadFileToString(fname, &cmdline_)) {
             err << "Failed to read cmdline from: " << fname << "\n";
             cmdline_ = "<unknown>";
@@ -63,7 +63,8 @@ ProcessRecord::ProcessRecord(pid_t pid, bool get_wss, uint64_t pgflags, uint64_t
         // If there is no cmdline (empty, not <unknown>), a kernel thread will have comm. This only
         // matters for bug reports, which output 'SHOW MAP <pid>: <cmdline>' as section titles.
         if (cmdline_.empty()) {
-            fname = std::format("{}/{}/comm", ::android::meminfo::get_procfs_dir(), pid);
+            fname = ::android::base::StrCat(
+                    ::android::meminfo::get_procfs_dir(), "/", std::to_string(pid), "/comm");
             if (!::android::base::ReadFileToString(fname, &cmdline_)) {
                 err << "Failed to read comm from: " << fname << "\n";
             }
@@ -72,14 +73,14 @@ ProcessRecord::ProcessRecord(pid_t pid, bool get_wss, uint64_t pgflags, uint64_t
             if (auto pos = cmdline_.find_last_of('\n'); pos != std::string::npos) {
                 cmdline_.erase(pos);
             }
-            cmdline_ = std::format("[{}]", cmdline_);
+            cmdline_ = ::android::base::StrCat("[", cmdline_, "]");
         }
     }
 
     // oomadj_ only needs to be populated if this record will be used by procrank/librank.
     if (get_oomadj) {
-        std::string fname =
-                std::format("{}/{}/oom_score_adj", ::android::meminfo::get_procfs_dir(), pid);
+        std::string fname = ::android::base::StrCat(
+                ::android::meminfo::get_procfs_dir(), "/", std::to_string(pid), "/oom_score_adj");
         std::string oom_score;
         if (!::android::base::ReadFileToString(fname, &oom_score)) {
             err << "Failed to read oom_score_adj file: " << fname << "\n";

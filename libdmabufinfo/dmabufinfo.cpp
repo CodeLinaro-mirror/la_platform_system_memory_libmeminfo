@@ -31,7 +31,7 @@
 #include <android-base/file.h>
 #include <android-base/logging.h>
 #include <android-base/parseint.h>
-#include <android-base/stringprintf.h>
+#include <android-base/strings.h>
 #include <procinfo/process_map.h>
 
 #include <dmabufinfo/dmabufinfo.h>
@@ -52,8 +52,8 @@ enum FdInfoResult {
 static FdInfoResult ReadDmaBufFdInfo(pid_t pid, int fd, std::string* name, std::string* exporter,
                              uint64_t* count, uint64_t* size, uint64_t* inode, bool* is_dmabuf_file,
                              const std::string& procfs_path) {
-    std::string fdinfo =
-            ::android::base::StringPrintf("%s/%d/fdinfo/%d", procfs_path.c_str(), pid, fd);
+    std::string fdinfo = ::android::base::StrCat(procfs_path, "/", std::to_string(pid),
+                                                 "/fdinfo/", std::to_string(fd));
     std::ifstream fp(fdinfo);
     if (!fp) {
         if (errno == ENOENT) {
@@ -112,7 +112,7 @@ bool ReadDmaBufFdRefs(int pid, std::vector<DmaBuffer>& dmabufs,
     static bool logged_permission_err = false;
 
     std::string fdinfo_dir_path =
-            ::android::base::StringPrintf("%s/%d/fdinfo", procfs_path.c_str(), pid);
+            ::android::base::StrCat(procfs_path, "/", std::to_string(pid), "/fdinfo");
     std::unique_ptr<DIR, decltype(&closedir)> dir(opendir(fdinfo_dir_path.c_str()), &closedir);
     if (!dir) {
         // Don't log permission errors to reduce log spam on devices where fdinfo
@@ -162,8 +162,8 @@ bool ReadDmaBufFdRefs(int pid, std::vector<DmaBuffer>& dmabufs,
         }
         if (inode == static_cast<uint64_t>(-1)) {
             // Fallback to stat() on the fd path to get inode number
-            std::string fd_path =
-                    ::android::base::StringPrintf("%s/%d/fd/%d", procfs_path.c_str(), pid, fd);
+            std::string fd_path = ::android::base::StrCat(procfs_path, "/", std::to_string(pid),
+                                                          "/fd/", std::to_string(fd));
 
             struct stat sb;
             if (stat(fd_path.c_str(), &sb) < 0) {
@@ -207,7 +207,8 @@ bool ReadDmaBufFdRefs(int pid, std::vector<DmaBuffer>* dmabufs,
 bool ReadDmaBufMapRefs(pid_t pid, std::vector<DmaBuffer>& dmabufs,
                        const DmabufPerBufferStats& per_buffer_stats,
                        const std::string& procfs_path) {
-    std::string mapspath = ::android::base::StringPrintf("%s/%d/maps", procfs_path.c_str(), pid);
+    std::string mapspath =
+            ::android::base::StrCat(procfs_path, "/", std::to_string(pid), "/maps");
     std::ifstream fp(mapspath);
     if (!fp) {
         LOG(ERROR) << "Failed to open " << mapspath << " for pid: " << pid;

@@ -31,7 +31,7 @@
 #include <smapinfo.h>
 
 #include <android-base/file.h>
-#include <android-base/stringprintf.h>
+#include <android-base/strings.h>
 
 #include "test_utils.h"
 
@@ -378,7 +378,7 @@ TEST(ProcMemInfo, SmapsOrRollupPssSmapsTest) {
     // Correctly parse smaps file to gather pss
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
 
     uint64_t pss;
     ASSERT_EQ(SmapsOrRollupPssFromFile(path, &pss), true);
@@ -388,7 +388,7 @@ TEST(ProcMemInfo, SmapsOrRollupPssSmapsTest) {
 TEST(ProcMemInfo, StatusVmRSSTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/status", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/status");
 
     uint64_t rss;
     ASSERT_EQ(StatusVmRSSFromFile(path, &rss), true);
@@ -398,7 +398,7 @@ TEST(ProcMemInfo, StatusVmRSSTest) {
 TEST(ProcMemInfo, StatusVmRSSBogusFileTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
 
     uint64_t rss;
     ASSERT_EQ(StatusVmRSSFromFile(path, &rss), false);
@@ -418,7 +418,7 @@ TEST(ProcMemInfo, ForEachVmaFromMapsTest) {
 TEST(ProcMemInfo, ForEachExistingVmaTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
     ProcMemInfo proc_mem(pid);
     // Populate maps_.
     proc_mem.Smaps(path);
@@ -482,7 +482,7 @@ TEST(ProcMemInfo, ForEachVmaFromFile_SmapsTest) {
     // Parse smaps file correctly to make callbacks for each virtual memory area (vma)
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
     ProcMemInfo proc_mem(pid);
 
     std::vector<Vma> vmas;
@@ -549,7 +549,7 @@ TEST(ProcMemInfo, ForEachVmaFromFile_SmapsTest) {
 TEST(ProcMemInfo, ForEachVmaFromFile_MapsTest) {
     // Parse maps file correctly to make callbacks for each virtual memory area (vma)
     std::string exec_dir = ::android::base::GetExecutableDirectory();
-    std::string path = ::android::base::StringPrintf("%s/testdata/proc/651/maps", exec_dir.c_str());
+    std::string path = ::android::base::StrCat(exec_dir, "/testdata/proc/651/maps");
     ProcMemInfo proc_mem(pid);
 
     std::vector<Vma> vmas;
@@ -601,7 +601,7 @@ TEST(ProcMemInfo, SmapsReturnTest) {
 TEST(ProcMemInfo, SmapsTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
     ProcMemInfo proc_mem(pid);
     auto vmas = proc_mem.Smaps(path);
 
@@ -662,7 +662,7 @@ TEST(ProcMemInfo, SmapsTest) {
 TEST(ProcMemInfo, SmapsPopulatesUsageTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
     ProcMemInfo proc_mem(pid);
     auto vmas = proc_mem.Smaps(path, true);
 
@@ -789,7 +789,7 @@ TEST(ProcMemInfo, SmapsSwapOffsetCollectionTest) {
 TEST(ProcMemInfo, SmapsEarlyReturnTest) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
     ProcMemInfo proc_mem(pid);
     const auto& vmas1 = proc_mem.Smaps(path);
     ASSERT_FALSE(vmas1.empty());
@@ -804,7 +804,7 @@ TEST(ProcMemInfo, ForEachExistingVmaErrorTest) {
 
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
     // Ensure that maps_ is not empty before testing ForEachExistingVma() early abort,
     // as ForEachExistingVma() fails immediately if maps_ is empty.
     const auto& vmas = proc_mem.Smaps(path);
@@ -851,9 +851,9 @@ TEST(ProcMemInfo, ForEachVmaFromFileErrorTest) {
     SUPPRESS_EXPECTED_LOGS();
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string smaps_path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
     std::string maps_path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/maps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/maps");
 
     // Verify that the files open and parse successfully with a callback that returns true,
     // ensuring that the subsequent EXPECT_FALSE failures are strictly caused by the callback

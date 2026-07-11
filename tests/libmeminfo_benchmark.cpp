@@ -28,7 +28,7 @@
 
 #include <android-base/file.h>
 #include <android-base/logging.h>
-#include <android-base/stringprintf.h>
+#include <android-base/strings.h>
 #include <android-base/unique_fd.h>
 
 #include <benchmark/benchmark.h>
@@ -449,7 +449,7 @@ static uint64_t get_allocated_vmalloc_memory(const std::string& vm_file) {
 static void BM_VmallocInfo_old_fixed(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string vmallocinfo =
-            ::android::base::StringPrintf("%s/testdata/proc/vmallocinfo", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/vmallocinfo");
     for (auto _ : state) {
         CHECK_EQ(get_allocated_vmalloc_memory(vmallocinfo), 29884416);
     }
@@ -459,7 +459,7 @@ BENCHMARK(BM_VmallocInfo_old_fixed);
 static void BM_VmallocInfo_new(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string vmallocinfo =
-            ::android::base::StringPrintf("%s/testdata/proc/vmallocinfo", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/vmallocinfo");
     for (auto _ : state) {
         CHECK_EQ(::android::meminfo::ReadVmallocInfo(vmallocinfo.c_str()), 29884416);
     }
@@ -528,7 +528,7 @@ static bool get_smaps_rollup(const std::string path, MemUsage* rollup) {
 static void BM_SmapsRollup_old(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
     for (auto _ : state) {
         MemUsage stats;
         CHECK_EQ(get_smaps_rollup(path, &stats), true);
@@ -540,7 +540,7 @@ BENCHMARK(BM_SmapsRollup_old);
 static void BM_SmapsRollup_new(benchmark::State& state) {
     std::string exec_dir = ::android::base::GetExecutableDirectory();
     std::string path =
-            ::android::base::StringPrintf("%s/testdata/proc/651/smaps", exec_dir.c_str());
+            ::android::base::StrCat(exec_dir, "/testdata/proc/651/smaps");
     for (auto _ : state) {
         MemUsage stats;
         CHECK_EQ(SmapsOrRollupFromFile(path, &stats), true);
