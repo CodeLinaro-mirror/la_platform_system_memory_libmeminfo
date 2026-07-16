@@ -58,6 +58,7 @@ cc_library {
     header_libs: ["bpf_headers"],
     srcs: [
         "androidprocheaps.cpp",
+        "kernel_page_size.cpp",
         "pageacct.cpp",
         "procmeminfo.cpp",
         "sysmeminfo.cpp",
@@ -69,6 +70,15 @@ cc_library {
         "com.android.art.debug",
     ],
     min_sdk_version: "S",
+}
+
+cc_library_static {
+    name: "libmeminfo_page_size",
+    host_supported: true,
+    srcs: ["kernel_page_size.cpp"],
+    export_include_dirs: ["include"],
+    stl: "c++_static",
+    sdk_version: "current",
 }
 
 cc_library_headers {
