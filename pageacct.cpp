@@ -41,6 +41,10 @@ static bool is_page_size_emulated() {
 #endif
 }
 
+bool PageAcct::KernelHasPageIdle() {
+    return (access("/sys/kernel/mm/page_idle/bitmap", R_OK | W_OK) == 0);
+}
+
 bool PageAcct::InitPageAcct(bool pageidle_enable) {
     if (is_page_size_emulated()) {
         return true;
