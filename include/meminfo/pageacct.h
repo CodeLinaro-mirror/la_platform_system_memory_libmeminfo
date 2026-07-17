@@ -31,9 +31,7 @@ class PageAcct final {
     // Class for per-page accounting by using kernel provided interfaces like
     // kpagecount, kpageflags etc.
   public:
-    static bool KernelHasPageIdle() {
-        return (access("/sys/kernel/mm/page_idle/bitmap", R_OK | W_OK) == 0);
-    }
+    static bool KernelHasPageIdle();
 
     bool InitPageAcct(bool pageidle_enable = false);
     bool PageFlags(uint64_t pfn, uint64_t* flags);
