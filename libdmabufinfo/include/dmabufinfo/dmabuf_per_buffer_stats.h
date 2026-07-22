@@ -35,13 +35,11 @@ struct DmabufInfo {
     unsigned long inode;
     std::string exp_name;
     uint64_t size;
-    // DO NOT MODIFY - GRF compatibility depends on binary stability of this struct.
 };
 
 struct DmabufTotal {
     uint64_t size;
     unsigned int buffer_count;
-    // DO NOT MODIFY - GRF compatibility depends on binary stability of this struct.
 };
 
 class DmabufPerBufferStats {
