@@ -18,6 +18,7 @@
 #include <linux/dma-buf.h>
 #include <poll.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 
 #include <filesystem>
@@ -256,6 +257,22 @@ class DmaBufProcessStatsTest : public ::testing::Test {
         ASSERT_TRUE(android::base::WriteStringToFile(fdinfo, fdinfo_file_path));
     }
 
+    void AddFdInfoWithoutIno(unsigned int size, bool is_dmabuf) {
+        int current_fd = fd++;
+        std::string dmabuf_fdinfo = android::base::StrCat(
+                "size:\t", std::to_string(size), "\ncount:\t1\nexp_name:\t", exporter, "\n");
+        std::string fdinfo = android::base::StrCat("pos:\t21\nflags:\t0032\nmnt_id:\t02\n",
+                                                   (is_dmabuf) ? dmabuf_fdinfo : "");
+
+        auto fdinfo_file_path = pid_fdinfo_path / std::to_string(current_fd);
+        ASSERT_TRUE(android::base::WriteStringToFile(fdinfo, fdinfo_file_path));
+
+        auto pid_fd_path = pid_path / "fd";
+        ASSERT_TRUE(fs::create_directories(pid_fd_path));
+        auto fd_file_path = pid_fd_path / std::to_string(current_fd);
+        ASSERT_TRUE(android::base::WriteStringToFile("mock_fd_content", fd_file_path));
+    }
+
     void AddSysfsDmaBufStats(unsigned int inode, unsigned int size) {
         auto buffer_path = dmabuf_sysfs_path / std::to_string(inode);
         ASSERT_TRUE(fs::create_directory(buffer_path));
@@ -368,6 +385,19 @@ TEST_F(DmaBufProcessStatsTest, TestReadDmaBufFdRefs) {
     const auto& pid_fdrefs2 = fdrefs2.find(pid);
     ASSERT_NE(pid_fdrefs2, fdrefs2.end());
     ASSERT_EQ(pid_fdrefs2->second, 1);
+}
+
+TEST_F(DmaBufProcessStatsTest, TestReadDmaBufFdRefsStatFallback) {
+    AddFdInfoWithoutIno(2048, true);
+
+    std::vector<DmaBuffer> dmabufs;
+    ASSERT_TRUE(ReadDmaBufFdRefs(pid, dmabufs, procfs_path));
+    ASSERT_EQ(dmabufs.size(), 1u);
+
+    struct stat st;
+    auto fd_file_path = pid_path / "fd" / "0";
+    ASSERT_EQ(stat(fd_file_path.c_str(), &st), 0);
+    ASSERT_EQ(dmabufs[0].inode(), st.st_ino) << "inode() is not filled";
 }
 
 TEST_F(DmaBufProcessStatsTest, TestReadDmaBufMapRefs) {
