@@ -323,18 +323,18 @@ static int vmChild(void *) {
     ASSERT_GE_RETURN(dmabuf, 0);
 
     // This buffer should not show up for the parent since we didn't use CLONE_FILES.
-    ASSERT_EQ_RETURN(readRss(getpid()), 0);
+    ASSERT_EQ_RETURN(readRss(getppid()), 0);
 
     void* vm = mmap(nullptr, getpagesize(), PROT_READ | PROT_WRITE, MAP_SHARED, dmabuf, 0);
     ASSERT_NE_RETURN(vm, MAP_FAILED);
 
     // This task doesn't support accounting, but the parent still does through the shared MM
-    ASSERT_EQ_RETURN(readRss(getpid()), getpagesize());
+    ASSERT_EQ_RETURN(readRss(getppid()), getpagesize());
 
     ASSERT_EQ_RETURN(munmap(vm, getpagesize()), 0);
     ASSERT_EQ_RETURN(close(dmabuf), 0);
 
-    ASSERT_EQ_RETURN(readRss(getpid()), 0);
+    ASSERT_EQ_RETURN(readRss(getppid()), 0);
 
     return EXIT_SUCCESS;
 }
