@@ -80,6 +80,16 @@ bool GetDmabufBPFStats(DmabufPerBufferStats& stats) {
         }
     }
 
+    if (in.bad()) {
+        PLOG(ERROR) << "I/O error while reading from dmabuf BPF iterator";
+        return false;
+    }
+
+    if (i % Field::COUNT != Field::inode) {
+        LOG(ERROR) << "Incomplete dmabuf record from BPF (lines read: " << i << ")";
+        return false;
+    }
+
     // All buffers require exporter names, and typically we have many more buffers than exporters.
     // Defer overall total summations until the end to avoid a few extra add ops in the per-buffer
     // loop above.
