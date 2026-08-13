@@ -22,7 +22,7 @@ cc_library_static {
         "-Werror",
     ],
     srcs: ["elf_policy.cpp"],
-    static_libs: [
+    shared_libs: [
         "libbase",
         "liblog",
         "libelfutils",
